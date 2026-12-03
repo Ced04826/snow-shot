@@ -6031,10 +6031,10 @@ void ScreenshotController::Impl::copySelection(bool userInitiated) {
     const bool shouldSnapshotHistory =
         historyEligible && m_historyService != nullptr && resetCanvasEditingState();
     auto historyCandidate = std::make_shared<std::optional<ScreenshotHistoryEntry>>();
-    const auto placement = m_exportService->prepareClipboardPlacement(
+    std::optional<ScreenshotClipboardPlacement> placement = m_exportService->prepareClipboardPlacement(
         m_selection.pixelSelection(), m_selection.resultStyle(),
         m_selection.exportLayoutCompaction());
-    const auto appearance = screenshotSelectionClipboardAppearance(
+    std::optional<ScreenshotClipboardAppearance> appearance = screenshotSelectionClipboardAppearance(
         m_selection.pixelSelection().size(), m_selection.resultStyle(),
         m_selection.exportLayoutCompaction());
     const QPointer<ScreenshotController> receiver(&owner);
