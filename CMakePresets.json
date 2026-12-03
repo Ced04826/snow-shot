@@ -67,6 +67,7 @@
       "inherits": "windows-msvc-base",
       "cacheVariables": {
         "CMAKE_CONFIGURATION_TYPES": "Release",
+        "CMAKE_MAP_IMPORTED_CONFIG_RELEASE": "Release;RelWithDebInfo;",
         "CMAKE_MSVC_RUNTIME_LIBRARY": "MultiThreadedDLL",
         "SNOW_APPS_BUILD_TESTS": "OFF",
         "SNOW_APPS_BUILD_BENCHMARKS": "OFF",
