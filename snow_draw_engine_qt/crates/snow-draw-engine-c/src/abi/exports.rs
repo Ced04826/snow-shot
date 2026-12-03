@@ -1,4 +1,4 @@
-use snow_draw_engine::{Point, Runtime, SnapGuideTargets, ViewportConfig};
+use snow_draw_engine::{InkAssistConfig, Point, Runtime, SnapGuideTargets, ViewportConfig};
 
 use crate::abi::convert::*;
 use crate::abi::handles::*;
@@ -608,6 +608,49 @@ pub unsafe extern "C" fn snow_viewport_clear_style_preview_ex(
             write_changed_viewports(out_changed_viewports, result.changed_viewports);
             Ok(())
         }))
+    })
+}
+
+/// # Safety
+/// If `runtime` is non-null, it must be a live handle returned by `snow_runtime_create`.
+/// `out_changed_viewports` must be valid for writes.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn snow_runtime_set_ink_assist_ex(
+    runtime: SnowRuntime,
+    lazy_radius: f64,
+    hold_ms: u32,
+    catch_up: u8,
+    out_changed_viewports: *mut SnowChangedViewportList,
+) -> SnowError {
+    ffi_error(|| {
+        if out_changed_viewports.is_null() || catch_up > 1 {
+            return SnowError::InvalidArgument;
+        }
+
+        ffi_status(with_runtime_impl_mut(runtime, |state| {
+            let result = state
+                .runtime
+                .set_ink_assist(InkAssistConfig {
+                    lazy_radius,
+                    hold_ms: u64::from(hold_ms),
+                    catch_up: catch_up != 0,
+                })
+                .map_err(SnowError::from)?;
+            write_changed_viewports(out_changed_viewports, result.changed_viewports);
+            Ok(())
+        }))
+    })
+}
+
+/// # Safety
+/// If `runtime` is non-null, it must be a live handle returned by `snow_runtime_create`.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn snow_runtime_ink_hold_ms(runtime: SnowRuntime) -> u32 {
+    ffi_value(0, || {
+        with_runtime_impl_mut(runtime, |state| {
+            Ok(state.runtime.ink_assist().hold_ms as u32)
+        })
+        .unwrap_or(0)
     })
 }
 

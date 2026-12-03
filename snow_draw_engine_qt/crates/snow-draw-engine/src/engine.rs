@@ -303,6 +303,18 @@ impl Engine {
         self.refresh_after_session_mutation(before)
     }
 
+    pub fn ink_assist(&self) -> snow_draw_engine_editor::InkAssistConfig {
+        self.editor.ink_assist()
+    }
+
+    pub fn set_ink_assist(
+        &mut self,
+        config: snow_draw_engine_editor::InkAssistConfig,
+    ) -> Result<MutationResult, ErrorCode> {
+        self.editor.set_ink_assist(config)?;
+        Ok(MutationResult::default())
+    }
+
     pub fn set_automatically_select_newly_created_elements(
         &mut self,
         enabled: bool,
@@ -1335,6 +1347,10 @@ impl Engine {
 #[cfg(test)]
 #[path = "engine/serial_number_drag_tests.rs"]
 mod serial_number_drag_tests;
+
+#[cfg(test)]
+#[path = "engine/ink_assist_tests.rs"]
+mod ink_assist_tests;
 
 #[cfg(test)]
 #[path = "engine/pressure_brush_tests.rs"]

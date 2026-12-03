@@ -820,7 +820,16 @@ inline bool operator!=(const SnowCanvasStyleDefaults& lhs, const SnowCanvasStyle
     return !(lhs == rhs);
 }
 
+struct SnowCanvasInkAssist {
+    // Stabilizer rope length in logical pixels; zero disables it.
+    double lazyRadius = 0.0;
+    // Rest time before a freehand stroke becomes a shape; zero disables it.
+    quint32 holdMs = 0;
+    bool catchUp = true;
+};
+
 struct SnowCanvasRuntimeConfig {
+    SnowCanvasInkAssist inkAssist{};
     std::optional<SnowCanvasStyleDefaults> styleDefaults;
     QSet<SnowCanvasTool> quickSelectionDisabledTools{};
     bool automaticallySelectNewlyCreatedElements = false;

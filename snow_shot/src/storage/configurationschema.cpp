@@ -688,6 +688,8 @@ constexpr SchemaAllowedValues kSchemaAllowed41 = {kSchemaStrings109, std::size(k
 constexpr SchemaString kSchemaStrings110[] = {u"hex", u"hex_without_hash", u"rgb", u"hsl"};
 constexpr SchemaAllowedValues kSchemaAllowed42 = {kSchemaStrings110, std::size(kSchemaStrings110)};
 constexpr ConfigurationIntegerRange kSchemaRange14{100, 2000, 1};
+constexpr ConfigurationIntegerRange kInkLazyRadiusRange{0, 200, 1};
+constexpr ConfigurationIntegerRange kInkHoldRange{0, 5000, 1};
 constexpr ConfigurationIntegerRange kPinBorderWidthRange{1, 6, 1};
 constexpr ConfigurationIntegerRange kSchemaRange15{8, 96, 1};
 constexpr SchemaString kSchemaStrings111[] = {u"mouse_position", u"top_left",     u"top_right",
@@ -1280,6 +1282,10 @@ constexpr SchemaEntryDescriptor kEntryDescriptors[] = {
      factoryDefault(SchemaDefaultFactory::MoviesDirectory), ConfigurationValueKind::String},
     {u"screen_recording/video_filename_format",
      stringDefault(u"SnowShot_Video_{YYYY-MM-DD_HH-mm-ss}"), ConfigurationValueKind::String},
+    {u"drawing/ink_lazy_radius", integerDefault(12), ConfigurationValueKind::Integer,
+     &kInkLazyRadiusRange},
+    {u"drawing/ink_hold_ms", integerDefault(700), ConfigurationValueKind::Integer, &kInkHoldRange},
+    {u"drawing/ink_catch_up", booleanDefault(true), ConfigurationValueKind::Boolean},
     {u"drawing/automatically_select_newly_created_elements", booleanDefault(false),
      ConfigurationValueKind::Boolean},
     {u"drawing/automatic_selection_excluded_tools", stringsDefault(kSchemaStrings33),

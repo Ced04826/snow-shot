@@ -39,6 +39,7 @@ class RuntimeSession final {
     bool clearDocumentPreservingViewports();
     void clearRenderState();
     bool setAutomaticallySelectNewlyCreatedElements(bool enabled);
+    bool setInkAssist(const SnowCanvasInkAssist& inkAssist);
     bool setAutomaticSelectionExcludedTools(const QSet<SnowCanvasTool>& tools);
     bool setQuickSelectionDisabledTools(const QSet<SnowCanvasTool>& tools);
     // Applies preferences to future creations and reapplies them on document replacement.

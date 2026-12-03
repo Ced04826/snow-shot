@@ -29,6 +29,8 @@ mod eraser_workflow;
 mod free_draw_pressure;
 mod free_draw_workflow;
 mod geometry;
+mod ink_assist;
+mod ink_shape;
 mod input;
 mod pen_filter_workflow;
 mod polyline_simplification;
@@ -82,6 +84,7 @@ pub use api::{
 pub use api::{SHAPE_STYLE_MIXED_BRUSH_MODE, SHAPE_STYLE_PROPERTY_BRUSH_MODE};
 pub use defaults::{EditorStyleDefaults, editor_style_defaults};
 pub use draw_template::{DRAW_TEMPLATE_SCHEMA_VERSION, DrawTemplate};
+pub use ink_assist::InkAssistConfig;
 pub use session::{
     EditorSession, EditorSessionSnapshot, PersistedEditorSession, validate_editor_style_defaults,
 };
@@ -175,6 +178,7 @@ pub struct Editor {
     quick_selection_disabled_tools: u64,
     automatically_select_newly_created_elements: bool,
     automatic_selection_excluded_tools: u64,
+    ink_assist: InkAssistConfig,
     scene_state_revision: u64,
     overlay_state_revision: u64,
     pending_command: Option<EditorCommand>,
@@ -209,6 +213,7 @@ impl Editor {
                 | ActiveTool::PenFilter.policy_bit()
                 | ActiveTool::Text.policy_bit()
                 | ActiveTool::SpeechBubble.policy_bit(),
+            ink_assist: InkAssistConfig::default(),
             scene_state_revision: 0,
             overlay_state_revision: 0,
             pending_command: None,
@@ -294,6 +299,17 @@ impl Editor {
 
     pub fn active_tool(&self) -> ActiveTool {
         self.state.active_tool
+    }
+
+    pub fn ink_assist(&self) -> InkAssistConfig {
+        self.ink_assist
+    }
+
+    /// Applies to the next stroke; one in progress keeps its settings.
+    pub fn set_ink_assist(&mut self, config: InkAssistConfig) -> Result<(), ErrorCode> {
+        config.validate()?;
+        self.ink_assist = config;
+        Ok(())
     }
 
     pub fn automatically_select_newly_created_elements(&self) -> bool {

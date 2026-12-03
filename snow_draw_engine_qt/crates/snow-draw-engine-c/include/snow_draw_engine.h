@@ -1671,6 +1671,14 @@ SnowError snow_viewport_clear_style_preview_ex(SnowRuntime runtime, SnowViewport
 SnowError snow_runtime_end_presentation_update_ex(SnowRuntime runtime,
                                                   SnowChangedViewportList* out_changed_viewports);
 
+// Freehand stabilizer rope length in logical pixels, and how long a resting pointer takes to turn
+// a stroke into a shape. Zero disables either. Hosts drive the hold by resending the last move
+// with a newer timestamp. Applies to the next stroke.
+SnowError snow_runtime_set_ink_assist_ex(SnowRuntime runtime, double lazy_radius, uint32_t hold_ms,
+                                         uint8_t catch_up,
+                                         SnowChangedViewportList* out_changed_viewports);
+uint32_t snow_runtime_ink_hold_ms(SnowRuntime runtime);
+
 SnowError snow_runtime_set_automatically_select_newly_created_elements_ex(
     SnowRuntime runtime, uint8_t enabled, SnowChangedViewportList* out_changed_viewports);
 

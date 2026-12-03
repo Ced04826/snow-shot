@@ -669,6 +669,8 @@ struct SnowCanvasWidget::Impl : public snow_canvas_runtime::Client {
     bool processInput(const SnowInputEvent& input);
     bool queueLiveStrokeMove(QEvent* event, const SnowInputEvent& input, bool preserveEverySample);
     void flushLiveStrokeMoves();
+    void trackInkHold(const SnowInputEvent& input);
+    void resendRestingInkMove();
     bool queueEraserMove(QMouseEvent* event, const SnowInputEvent& input);
     void flushEraserMove();
 
@@ -748,6 +750,9 @@ struct SnowCanvasWidget::Impl : public snow_canvas_runtime::Client {
     bool liveStrokeMoveFlushScheduled = false;
     quint64 liveStrokeMoveFlushGeneration = 0;
     bool pendingLiveStrokePreservesEverySample = false;
+    QTimer inkHoldTimer;
+    QElapsedTimer inkHoldElapsed;
+    SnowInputEvent inkHoldInput{};
     std::optional<SnowInputEvent> pendingEraserMove;
     bool eraserMoveFlushScheduled = false;
     std::optional<SnowCanvasWatermarkConfig> pendingWatermarkPreview;
@@ -945,6 +950,9 @@ void SnowCanvasWidget::Impl::initializeWidget() {
     widget.setMouseTracking(true);
     widget.setTabletTracking(true);
     widget.setFocusPolicy(Qt::StrongFocus);
+    inkHoldTimer.setInterval(40);
+    QObject::connect(&inkHoldTimer, &QTimer::timeout, &widget,
+                     [this]() { resendRestingInkMove(); });
     watermarkPreviewTimer.setSingleShot(true);
     QObject::connect(&watermarkPreviewTimer, &QTimer::timeout, &widget, [this]() {
         if (!pendingWatermarkPreview.has_value()) {
@@ -3954,6 +3962,9 @@ bool SnowCanvasWidget::Impl::queueLiveStrokeMove(QEvent* event, const SnowInputE
     }
     pendingLiveStrokePreservesEverySample = preserveEverySample;
     pendingLiveStrokeMoves.push_back(input);
+    if (!preserveEverySample) {
+        trackInkHold(input);
+    }
     if (!liveStrokeMoveFlushScheduled) {
         liveStrokeMoveFlushScheduled = true;
         const quint64 generation = ++liveStrokeMoveFlushGeneration;
@@ -3965,6 +3976,37 @@ bool SnowCanvasWidget::Impl::queueLiveStrokeMove(QEvent* event, const SnowInputE
     }
     event->accept();
     return true;
+}
+
+// The engine measures a hold with timestamps, but a resting pointer sends no events.
+void SnowCanvasWidget::Impl::trackInkHold(const SnowInputEvent& input) {
+    if (inkHoldTimer.isActive()) {
+        inkHoldInput = input;
+        inkHoldElapsed.restart();
+    } else if (snow_runtime_ink_hold_ms(runtimeBinding.engine()) > 0) {
+        inkHoldInput = input;
+        inkHoldElapsed.start();
+        inkHoldTimer.start();
+    }
+}
+
+void SnowCanvasWidget::Impl::resendRestingInkMove() {
+    if (canvasTool() != SnowCanvasTool::FreeDraw || !interactionEnabled() || !hasViewport()) {
+        inkHoldTimer.stop();
+        return;
+    }
+    if (!pendingLiveStrokeMoves.empty()) {
+        return;
+    }
+    const QPointer<SnowCanvasWidget> lifetime(&widget);
+    SnowInputEvent input = inkHoldInput;
+    input.pointer.timestamp_ms += static_cast<std::uint64_t>(inkHoldElapsed.elapsed());
+    const SnowCanvasWidgetInputHandler::ProcessResult result =
+        inputHandler.processBatch(inputHandlerContext(), {input});
+    if (!lifetime || !result.success) {
+        return;
+    }
+    runtimeBinding.syncChangedViewports(result.changedViewports.get());
 }
 
 void SnowCanvasWidget::Impl::flushLiveStrokeMoves() {
@@ -4036,6 +4078,7 @@ bool SnowCanvasWidget::Impl::handleMouseRelease(QMouseEvent* event,
     if (event == nullptr || !interactionEnabled()) {
         return false;
     }
+    inkHoldTimer.stop();
     if (textInteraction.handleEditorMouseRelease(event)) {
         return true;
     }

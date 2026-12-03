@@ -32,6 +32,7 @@ struct SnowCanvasRuntime::Impl {
     bool clearDocumentPreservingViewports();
     void clearRenderState();
     bool setAutomaticallySelectNewlyCreatedElements(bool enabled);
+    bool setInkAssist(const SnowCanvasInkAssist& inkAssist);
     bool setAutomaticSelectionExcludedTools(const QSet<SnowCanvasTool>& tools);
     bool setQuickSelectionDisabledTools(const QSet<SnowCanvasTool>& tools);
     bool setTextAndArrowCreationStyles(const SnowCanvasStyleDefaults& defaults);
@@ -173,6 +174,10 @@ bool SnowCanvasRuntime::Impl::clearDocumentPreservingViewports() {
 bool SnowCanvasRuntime::Impl::setAutomaticallySelectNewlyCreatedElements(bool enabled) {
     return hasThreadAccess("setAutomaticallySelectNewlyCreatedElements") &&
            session.setAutomaticallySelectNewlyCreatedElements(enabled);
+}
+
+bool SnowCanvasRuntime::Impl::setInkAssist(const SnowCanvasInkAssist& inkAssist) {
+    return hasThreadAccess("setInkAssist") && session.setInkAssist(inkAssist);
 }
 
 bool SnowCanvasRuntime::Impl::setAutomaticSelectionExcludedTools(
@@ -368,6 +373,10 @@ bool SnowCanvasRuntime::clearDocumentPreservingViewports() {
 
 bool SnowCanvasRuntime::setAutomaticallySelectNewlyCreatedElements(bool enabled) {
     return m_impl->setAutomaticallySelectNewlyCreatedElements(enabled);
+}
+
+bool SnowCanvasRuntime::setInkAssist(const SnowCanvasInkAssist& inkAssist) {
+    return m_impl->setInkAssist(inkAssist);
 }
 
 bool SnowCanvasRuntime::setAutomaticSelectionExcludedTools(const QSet<SnowCanvasTool>& tools) {

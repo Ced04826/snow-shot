@@ -126,6 +126,10 @@ void applyDrawingPolicy(SnowRuntime runtime, const SnowCanvasRuntimeConfig& conf
     ScopedChangedViewportList selectionChanges;
     static_cast<void>(snow_runtime_set_automatically_select_newly_created_elements_ex(
         runtime, config.automaticallySelectNewlyCreatedElements, selectionChanges.outParam()));
+    ScopedChangedViewportList inkChanges;
+    static_cast<void>(snow_runtime_set_ink_assist_ex(
+        runtime, config.inkAssist.lazyRadius, config.inkAssist.holdMs, config.inkAssist.catchUp,
+        inkChanges.outParam()));
     const bool sharedColor = config.sharedCreationColor && config.sharedCreationColor->isValid();
     ScopedChangedViewportList colorChanges;
     static_cast<void>(snow_runtime_set_creation_color_ex(
@@ -496,6 +500,20 @@ bool RuntimeSession::setAutomaticallySelectNewlyCreatedElements(bool enabled) {
         return false;
     }
     m_config.automaticallySelectNewlyCreatedElements = enabled;
+    syncChangedViewports(changedViewports.get());
+    return true;
+}
+
+bool RuntimeSession::setInkAssist(const SnowCanvasInkAssist& inkAssist) {
+    if (m_runtime.get() == nullptr) {
+        return false;
+    }
+    ScopedChangedViewportList changedViewports;
+    if (snow_runtime_set_ink_assist_ex(m_runtime.get(), inkAssist.lazyRadius, inkAssist.holdMs,
+                                       inkAssist.catchUp, changedViewports.outParam()) != SNOW_OK) {
+        return false;
+    }
+    m_config.inkAssist = inkAssist;
     syncChangedViewports(changedViewports.get());
     return true;
 }

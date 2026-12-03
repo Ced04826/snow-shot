@@ -488,6 +488,14 @@ impl EditorSession {
             .set_automatically_select_newly_created_elements(enabled);
     }
 
+    pub fn ink_assist(&self) -> crate::InkAssistConfig {
+        self.editor.ink_assist()
+    }
+
+    pub fn set_ink_assist(&mut self, config: crate::InkAssistConfig) -> Result<(), ErrorCode> {
+        self.editor.set_ink_assist(config)
+    }
+
     pub fn automatic_selection_excluded_tools(&self) -> u64 {
         self.editor.automatic_selection_excluded_tools()
     }

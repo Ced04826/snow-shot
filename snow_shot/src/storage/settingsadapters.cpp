@@ -1419,6 +1419,18 @@ bool ScreenshotSettings::setAutoSaveFilenameFormat(const QString& format) const 
     return cache().setValue(QStringLiteral("screenshot/auto_save_filename_format"), format);
 }
 
+int DrawingSettings::inkLazyRadius() const {
+    return cache().value(QStringLiteral("drawing/ink_lazy_radius")).toInt();
+}
+
+int DrawingSettings::inkHoldMs() const {
+    return cache().value(QStringLiteral("drawing/ink_hold_ms")).toInt();
+}
+
+bool DrawingSettings::inkCatchUp() const {
+    return cache().value(QStringLiteral("drawing/ink_catch_up")).toBool();
+}
+
 bool DrawingSettings::automaticallySelectNewlyCreatedElements() const {
     return cache()
         .value(QStringLiteral("drawing/automatically_select_newly_created_elements"))

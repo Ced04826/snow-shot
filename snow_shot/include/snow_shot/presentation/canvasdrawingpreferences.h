@@ -48,12 +48,22 @@ inline void bindCanvasDrawingPreferences(
             qWarning("Failed to apply canvas shared creation color");
     };
     applyColor();
+    const auto applyInk = [&runtime]() {
+        const storage::DrawingSettings settings;
+        if (!runtime.setInkAssist({static_cast<double>(settings.inkLazyRadius()),
+                                   static_cast<quint32>(settings.inkHoldMs()),
+                                   settings.inkCatchUp()}))
+            qWarning("Failed to apply canvas ink assistance preferences");
+    };
+    applyInk();
     QObject::connect(
         &applicationStorage.configuration(), &storage::ConfigurationStore::valueChanged, &context,
-        [apply, applyColor](const QString& key, const QJsonValue&) {
+        [apply, applyColor, applyInk](const QString& key, const QJsonValue&) {
             if (key == QStringLiteral("drawing/sync_tool_colors") ||
                 key == QStringLiteral("drawing/shared_tool_color"))
                 applyColor();
+            if (key.startsWith(QStringLiteral("drawing/ink_")))
+                applyInk();
             if (key == QStringLiteral("drawing/quick_selection_disabled_tools") ||
                 key == QStringLiteral("drawing/automatic_selection_excluded_tools") ||
                 key == QStringLiteral("drawing/automatically_select_newly_created_elements")) {

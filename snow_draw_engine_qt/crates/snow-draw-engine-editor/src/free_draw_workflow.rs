@@ -8,6 +8,7 @@ use snow_draw_engine_core::{
 use snow_draw_engine_document::{ElementMeta, FreeDrawData, FreeDrawStyle};
 
 use super::*;
+use crate::ink_assist::InkAssist;
 use crate::snapping::{EndpointSnap, EndpointSnapKind};
 
 const MAX_PENDING_SAMPLES: usize = 128;
@@ -749,6 +750,13 @@ impl Editor {
         let builder =
             StreamingFreeDrawBuilder::continue_from(&original, at_start, self.camera().zoom);
         let press = view_to_canvas(event.position, &self.camera(), self.surface_size());
+        let ink = InkAssist::new(
+            self.ink_assist,
+            endpoint,
+            self.camera().zoom,
+            event.timestamp_ms,
+            false,
+        );
         self.set_hovered_element(None);
         self.state.interaction = InteractionState::CreatingFreeDraw(CreateFreeDrawState {
             pointer_id: event.pointer_id,
@@ -762,6 +770,7 @@ impl Editor {
                 press,
                 moved: false,
             }),
+            ink,
         });
         self.state.creation_preview = None;
         self.bump_scene_state_revision();
@@ -793,6 +802,13 @@ impl Editor {
         self.state.interaction = InteractionState::CreatingFreeDraw(CreateFreeDrawState {
             pointer_id: event.pointer_id,
             continuation: None,
+            ink: InkAssist::new(
+                self.ink_assist,
+                start_canvas_position,
+                self.camera().zoom,
+                event.timestamp_ms,
+                true,
+            ),
             builder: StreamingFreeDrawBuilder::new(
                 start_canvas_position,
                 self.camera().zoom,
@@ -855,13 +871,21 @@ impl Editor {
             .continuation
             .as_mut()
             .map_or(point, |target| target.sample(point));
-        let changed = state.builder.append_input(
+        let sample = state.ink.sample(
             point,
             event.modifiers.shift,
-            event.pressure,
+            event.pressure.is_some(),
             event.timestamp_ms,
+            &state.builder.style,
         );
-        if changed {
+        let changed = sample.draw
+            && state.builder.append_input(
+                sample.tip,
+                event.modifiers.shift,
+                event.pressure,
+                event.timestamp_ms,
+            );
+        if changed || sample.shape_changed {
             self.bump_scene_state_revision();
         }
         Ok(InteractionOutput {
@@ -891,12 +915,34 @@ impl Editor {
             .map_or(point, |target| target.sample(point));
         // Tablet release normally reports zero after contact has ended.
         let pressure = event.pressure.filter(|pressure| *pressure > 0.0);
-        state.builder.append_input(
+        state.ink.sample(
             point,
+            event.modifiers.shift,
+            event.pressure.is_some(),
+            event.timestamp_ms,
+            &state.builder.style,
+        );
+        let end = if event.modifiers.shift {
+            point
+        } else {
+            state.ink.release_point(point)
+        };
+        state.builder.append_input(
+            end,
             event.modifiers.shift,
             pressure.or(Some(state.builder.pressure_capture.pressure)),
             event.timestamp_ms,
         );
+        if let Some(shape) = state.ink.into_recognized() {
+            self.cancel_interaction();
+            self.bump_scene_state_revision();
+            self.commit_recognized_ink(document, shape);
+            return Ok(InteractionOutput {
+                consumed: true,
+                capture: PointerCaptureCommand::Release,
+                cursor: CursorCommand::Set(CursorStyle::Crosshair),
+            });
+        }
         let finalized = if state
             .continuation
             .as_ref()
@@ -936,6 +982,23 @@ impl Editor {
         })
     }
 
+    fn commit_recognized_ink(&mut self, document: &DocumentModel, shape: ElementCreationPreview) {
+        let id = document.peek_next_element_id();
+        let mut transaction = Transaction::new("create recognized shape");
+        match shape {
+            ElementCreationPreview::Rectangle(rect) => {
+                transaction.insert_rectangle(id, ElementMeta::default(), rect);
+            }
+            ElementCreationPreview::Arrow(line) => {
+                transaction.insert_arrow(id, ElementMeta::default(), line);
+            }
+            _ => return,
+        }
+        self.queue_command(EditorCommand::ApplyTransaction(
+            ApplyTransactionCommand::new(transaction).selecting_created(id),
+        ));
+    }
+
     fn handle_free_draw_pointer_cancel(
         &mut self,
         event: PointerEvent,
@@ -961,6 +1024,9 @@ impl Editor {
         };
         if state.continuation.is_some() {
             return None;
+        }
+        if let Some(shape) = state.ink.recognized() {
+            return Some(shape.clone());
         }
         state
             .builder

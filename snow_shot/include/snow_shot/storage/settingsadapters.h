@@ -339,6 +339,9 @@ class DrawingSettings final {
     bool setSyncToolColors(bool enabled) const;
     // The remembered shared color, or the Shape creation stroke before first use.
     [[nodiscard]] QColor sharedToolColor() const;
+    [[nodiscard]] int inkLazyRadius() const;
+    [[nodiscard]] int inkHoldMs() const;
+    [[nodiscard]] bool inkCatchUp() const;
     [[nodiscard]] bool automaticallySelectNewlyCreatedElements() const;
     bool setAutomaticallySelectNewlyCreatedElements(bool enabled) const;
     [[nodiscard]] QStringList automaticSelectionExcludedTools() const;

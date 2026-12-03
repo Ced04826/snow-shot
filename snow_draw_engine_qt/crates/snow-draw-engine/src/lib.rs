@@ -48,6 +48,7 @@ pub use snow_draw_engine_editor::{
 };
 pub use snow_draw_engine_interaction::*;
 
+pub use snow_draw_engine_editor::InkAssistConfig;
 pub use snow_draw_engine_editor::{
     ArrowCreationScenario, BoundCreationStyles, TextCreationScenario,
 };

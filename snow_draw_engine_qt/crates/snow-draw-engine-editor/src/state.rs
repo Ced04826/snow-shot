@@ -144,6 +144,7 @@ pub(crate) struct CreateFreeDrawState {
     pub(crate) pointer_id: u32,
     pub(crate) builder: crate::free_draw_workflow::StreamingFreeDrawBuilder,
     pub(crate) continuation: Option<crate::free_draw_workflow::FreeDrawContinuation>,
+    pub(crate) ink: crate::ink_assist::InkAssist,
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]
