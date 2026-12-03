@@ -1,0 +1,127 @@
+name: build-custom
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [custom]
+    paths-ignore: ["docs/**", "**/*.md"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-custom
+  cancel-in-progress: true
+
+env:
+  PRESET: windows-msvc-performance
+  QT_VERSION: 6.12.0
+  RUST_VERSION: 1.97.1
+  VCPKG_DEFAULT_BINARY_CACHE: C:\vcpkg-cache
+
+defaults:
+  run:
+    shell: pwsh
+
+jobs:
+  deps:
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 350
+    steps:
+      - &checkout
+        uses: actions/checkout@v5
+        with:
+          submodules: recursive
+      - &qt_cache
+        id: qt
+        uses: actions/cache@v4
+        with:
+          path: C:\Qt
+          key: qt-${{ env.QT_VERSION }}-msvc2022_64-v1
+      - &qt_install
+        name: Install Qt
+        if: steps.qt.outputs.cache-hit != 'true'
+        run: |
+          python -m pip install -q aqtinstall
+          python -m aqt install-qt windows desktop $env:QT_VERSION win64_msvc2022_64 -O C:\Qt
+          if ($LASTEXITCODE) { throw "aqt failed" }
+      - &rust
+        name: Pin Rust
+        run: |
+          rustup toolchain install $env:RUST_VERSION --profile minimal --component rustfmt,clippy
+          rustup default $env:RUST_VERSION
+          rustc -vV
+      - &vcpkg_restore
+        id: vcpkg
+        uses: actions/cache/restore@v4
+        with:
+          path: C:\vcpkg-cache
+          key: vcpkg-${{ hashFiles('vcpkg.json', 'vcpkg-configuration.json', 'cmake/vcpkg-overlay-ports/**', 'cmake/vcpkg-overlay-triplets/**') }}-${{ github.run_id }}
+          restore-keys: |
+            vcpkg-${{ hashFiles('vcpkg.json', 'vcpkg-configuration.json', 'cmake/vcpkg-overlay-ports/**', 'cmake/vcpkg-overlay-triplets/**') }}-
+      - &bootstrap
+        name: Bootstrap dependencies
+        run: |
+          New-Item -ItemType Directory -Force $env:VCPKG_DEFAULT_BINARY_CACHE | Out-Null
+          cmake --version
+          ./scripts/bootstrap.ps1 -VcpkgVariants Dynamic -Preset $env:PRESET
+      - name: Save dependency cache
+        if: always() && steps.vcpkg.outcome == 'success'
+        uses: actions/cache/save@v4
+        with:
+          path: C:\vcpkg-cache
+          key: ${{ steps.vcpkg.outputs.cache-primary-key }}
+      - name: Upload dependency logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: deps-logs
+          path: |
+            .tools/vcpkg/buildtrees/**/*.log
+            .tools/vcpkg/installed/vcpkg/issue_body.txt
+          if-no-files-found: ignore
+
+  app:
+    needs: deps
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 240
+    steps:
+      - *checkout
+      - *qt_cache
+      - *qt_install
+      - *rust
+      - *vcpkg_restore
+      - *bootstrap
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+          key: cargo-${{ hashFiles('**/Cargo.lock') }}
+      - name: Build snow_shot
+        run: ./scripts/build.ps1 -Preset $env:PRESET -Target snow_shot -SkipBootstrap
+      - name: Collect
+        run: |
+          $exe = Get-ChildItem "build/$env:PRESET" -Recurse -Filter snow_shot.exe | Where-Object FullName -match '\\Release\\' | Select-Object -First 1
+          if (-not $exe) { throw "snow_shot.exe not found" }
+          $out = "out/bin"
+          New-Item -ItemType Directory -Force $out | Out-Null
+          Copy-Item "$($exe.DirectoryName)/*" $out -Recurse -Exclude *.pdb,*.lib,*.exp,*.ilk
+          & "C:/Qt/$env:QT_VERSION/msvc2022_64/bin/windeployqt.exe" --release --no-compiler-runtime "$out/snow_shot.exe"
+          if ($LASTEXITCODE) { throw "windeployqt failed" }
+          Set-Content -NoNewline "$out/__data_directory" portable
+          Get-ChildItem $out -Recurse -File | Select-Object FullName, Length | Format-Table -AutoSize
+      - uses: actions/upload-artifact@v4
+        with:
+          name: snow-shot-custom
+          path: out
+          retention-days: 30
+      - name: Upload build logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-logs
+          path: |
+            build/**/CMakeConfigureLog.yaml
+            build/**/vcpkg-manifest-install.log
+          if-no-files-found: ignore
