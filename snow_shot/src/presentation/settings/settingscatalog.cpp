@@ -2039,6 +2039,97 @@ SettingsItemDefinition drawingAlwaysShowFirstToolbarGroupButtonItem() {
         {settingsText(QT_TRANSLATE_NOOP("SettingsCatalog", "Last used tool"))});
 }
 
+SettingsItemDefinition inkSliderItem(const QString& id, const char* title, const char* description,
+                                     const QString& key, SettingsSliderBinding binding,
+                                     const char* suffix) {
+    return {id,
+            settingsText(title),
+            settingsText(description),
+            {settingsText(QT_TRANSLATE_NOOP("SettingsCatalog", "Brush")),
+             settingsText(QT_TRANSLATE_NOOP("SettingsCatalog", "Auto shape"))},
+            key,
+            SettingsSliderDefinition{binding, settingsText(suffix)}};
+}
+
+SettingsItemDefinition drawingInkLazyRadiusItem() {
+    return inkSliderItem(
+        QStringLiteral("drawing.ink-lazy-radius"),
+        QT_TRANSLATE_NOOP("SettingsCatalog", "Stabilizer strength"),
+        QT_TRANSLATE_NOOP("SettingsCatalog",
+                          "How far the brush tip trails behind the pointer. 0 turns the stabilizer off."),
+        QStringLiteral("drawing/ink_lazy_radius"), SettingsSliderBinding::DrawingInkLazyRadius,
+        QT_TRANSLATE_NOOP("SettingsCatalog", "px"));
+}
+
+SettingsItemDefinition drawingInkHoldMsItem() {
+    return inkSliderItem(
+        QStringLiteral("drawing.ink-hold-ms"),
+        QT_TRANSLATE_NOOP("SettingsCatalog", "Auto shape delay"),
+        QT_TRANSLATE_NOOP("SettingsCatalog",
+                          "Hold still this long at the end of a stroke to turn it into a shape. 0 turns auto shape off."),
+        QStringLiteral("drawing/ink_hold_ms"), SettingsSliderBinding::DrawingInkHoldMs,
+        QT_TRANSLATE_NOOP("SettingsCatalog", "ms"));
+}
+
+SettingsItemDefinition drawingInkLoosenessItem() {
+    return inkSliderItem(
+        QStringLiteral("drawing.ink-looseness"),
+        QT_TRANSLATE_NOOP("SettingsCatalog", "Auto shape tolerance"),
+        QT_TRANSLATE_NOOP("SettingsCatalog",
+                          "Higher values recognize rougher strokes. Lower values leave more strokes freehand."),
+        QStringLiteral("drawing/ink_looseness"), SettingsSliderBinding::DrawingInkLooseness,
+        QT_TRANSLATE_NOOP("SettingsCatalog", "%"));
+}
+
+SettingsItemDefinition drawingInkSnapDegreesItem() {
+    return inkSliderItem(
+        QStringLiteral("drawing.ink-snap-degrees"),
+        QT_TRANSLATE_NOOP("SettingsCatalog", "Auto shape straightening"),
+        QT_TRANSLATE_NOOP("SettingsCatalog",
+                          "Lines and boxes tilted less than this become horizontal or vertical"),
+        QStringLiteral("drawing/ink_snap_degrees"), SettingsSliderBinding::DrawingInkSnapDegrees,
+        QT_TRANSLATE_NOOP("SettingsCatalog", "deg"));
+}
+
+SettingsItemDefinition drawingInkEvenRatioItem() {
+    return inkSliderItem(
+        QStringLiteral("drawing.ink-even-ratio"),
+        QT_TRANSLATE_NOOP("SettingsCatalog", "Auto shape evening"),
+        QT_TRANSLATE_NOOP("SettingsCatalog",
+                          "Ellipses whose axes differ by less than this become circles, and similar boxes become squares"),
+        QStringLiteral("drawing/ink_even_ratio"), SettingsSliderBinding::DrawingInkEvenRatio,
+        QT_TRANSLATE_NOOP("SettingsCatalog", "%"));
+}
+
+SettingsItemDefinition drawingInkHoldToleranceItem() {
+    return inkSliderItem(
+        QStringLiteral("drawing.ink-hold-tolerance"),
+        QT_TRANSLATE_NOOP("SettingsCatalog", "Auto shape hold jitter"),
+        QT_TRANSLATE_NOOP("SettingsCatalog",
+                          "Pointer movement that still counts as holding still"),
+        QStringLiteral("drawing/ink_hold_tolerance"), SettingsSliderBinding::DrawingInkHoldTolerance,
+        QT_TRANSLATE_NOOP("SettingsCatalog", "px"));
+}
+
+SettingsItemDefinition drawingInkMinStrokeItem() {
+    return inkSliderItem(
+        QStringLiteral("drawing.ink-min-stroke"),
+        QT_TRANSLATE_NOOP("SettingsCatalog", "Auto shape minimum length"),
+        QT_TRANSLATE_NOOP("SettingsCatalog",
+                          "Strokes shorter than this always stay freehand"),
+        QStringLiteral("drawing/ink_min_stroke"), SettingsSliderBinding::DrawingInkMinStroke,
+        QT_TRANSLATE_NOOP("SettingsCatalog", "px"));
+}
+
+SettingsItemDefinition drawingInkCatchUpItem() {
+    return switchItem(
+        QStringLiteral("drawing.ink-catch-up"),
+        QT_TRANSLATE_NOOP("SettingsCatalog", "Draw to the pointer on release"),
+        QT_TRANSLATE_NOOP("SettingsCatalog",
+                          "When the stabilizer is on, releasing draws the rest of the way to the pointer"),
+        QStringLiteral("drawing/ink_catch_up"), SettingsSwitchBinding::DrawingInkCatchUp);
+}
+
 SettingsItemDefinition pinZoomModeItem() {
     return fixedSelectItem(
         QStringLiteral("pin-to-screen.mouse-wheel-zoom-mode"),
@@ -4468,6 +4559,14 @@ constexpr CatalogItemFactory catalogPageScreenshotsSectionDrawingSettingsItems[]
     {drawingDeleteTextAfterCursorItem},
     {drawingRememberLastUsedToolItem},
     {drawingAlwaysShowFirstToolbarGroupButtonItem},
+    {drawingInkLazyRadiusItem},
+    {drawingInkCatchUpItem},
+    {drawingInkHoldMsItem},
+    {drawingInkLoosenessItem},
+    {drawingInkSnapDegreesItem},
+    {drawingInkEvenRatioItem},
+    {drawingInkHoldToleranceItem},
+    {drawingInkMinStrokeItem},
     {syncToolColorsItem},
     {strokeColorPresetsItem},
     {fillColorPresetsItem},
@@ -6845,6 +6944,9 @@ QStringList SettingsCatalog::validationErrors() const {
                         expectedKey =
                             QStringLiteral("drawing/automatically_select_newly_created_elements");
                         break;
+                    case SettingsSwitchBinding::DrawingInkCatchUp:
+                        expectedKey = QStringLiteral("drawing/ink_catch_up");
+                        break;
                     case SettingsSwitchBinding::DrawingDeleteTextAfterCursor:
                         expectedKey = QStringLiteral("drawing/delete_text_after_cursor");
                         break;
@@ -7095,6 +7197,27 @@ QStringList SettingsCatalog::validationErrors() const {
                         break;
                     case SettingsSliderBinding::PinMouseWheelZoomStep:
                         expectedKey = QStringLiteral("pin_to_screen/mouse_wheel_zoom_step");
+                        break;
+                    case SettingsSliderBinding::DrawingInkLazyRadius:
+                        expectedKey = QStringLiteral("drawing/ink_lazy_radius");
+                        break;
+                    case SettingsSliderBinding::DrawingInkHoldMs:
+                        expectedKey = QStringLiteral("drawing/ink_hold_ms");
+                        break;
+                    case SettingsSliderBinding::DrawingInkLooseness:
+                        expectedKey = QStringLiteral("drawing/ink_looseness");
+                        break;
+                    case SettingsSliderBinding::DrawingInkSnapDegrees:
+                        expectedKey = QStringLiteral("drawing/ink_snap_degrees");
+                        break;
+                    case SettingsSliderBinding::DrawingInkEvenRatio:
+                        expectedKey = QStringLiteral("drawing/ink_even_ratio");
+                        break;
+                    case SettingsSliderBinding::DrawingInkHoldTolerance:
+                        expectedKey = QStringLiteral("drawing/ink_hold_tolerance");
+                        break;
+                    case SettingsSliderBinding::DrawingInkMinStroke:
+                        expectedKey = QStringLiteral("drawing/ink_min_stroke");
                         break;
                     }
                     if (itemDefinition.configurationKey != expectedKey || schemaEntry == nullptr ||

@@ -859,6 +859,23 @@ typedef struct SnowStyleDefaults {
     SnowShapeStyle speech_bubble;
 } SnowStyleDefaults;
 
+// Distances are screen pixels.
+typedef struct SnowInkAssist {
+    double lazy_radius;
+    // Pointer movement that still counts as resting.
+    double hold_tolerance;
+    // Shorter strokes stay freehand.
+    double min_stroke;
+    // Scales every deviation a stroke may have from its shape.
+    double looseness;
+    // Lines and boxes this close to an axis are aligned with it.
+    double snap_degrees;
+    // Relative axis difference below which an ellipse becomes a circle.
+    double even_ratio;
+    uint32_t hold_ms;
+    uint8_t catch_up;
+} SnowInkAssist;
+
 struct SnowRuntimeConfig {
     const SnowStyleDefaults* style_defaults;
 };
@@ -1674,8 +1691,7 @@ SnowError snow_runtime_end_presentation_update_ex(SnowRuntime runtime,
 // Freehand stabilizer rope length in logical pixels, and how long a resting pointer takes to turn
 // a stroke into a shape. Zero disables either. Hosts drive the hold by resending the last move
 // with a newer timestamp. Applies to the next stroke.
-SnowError snow_runtime_set_ink_assist_ex(SnowRuntime runtime, double lazy_radius, uint32_t hold_ms,
-                                         uint8_t catch_up,
+SnowError snow_runtime_set_ink_assist_ex(SnowRuntime runtime, const SnowInkAssist* ink_assist,
                                          SnowChangedViewportList* out_changed_viewports);
 uint32_t snow_runtime_ink_hold_ms(SnowRuntime runtime);
 

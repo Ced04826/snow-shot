@@ -826,6 +826,16 @@ struct SnowCanvasInkAssist {
     // Rest time before a freehand stroke becomes a shape; zero disables it.
     quint32 holdMs = 0;
     bool catchUp = true;
+    // Pointer movement that still counts as resting.
+    double holdTolerance = 4.0;
+    // Shorter strokes stay freehand.
+    double minStroke = 40.0;
+    // Scales every deviation a stroke may have from its shape.
+    double looseness = 1.0;
+    // Lines and boxes this close to an axis are aligned with it.
+    double snapDegrees = 4.0;
+    // Relative axis difference below which an ellipse becomes a circle.
+    double evenRatio = 0.12;
 };
 
 struct SnowCanvasRuntimeConfig {

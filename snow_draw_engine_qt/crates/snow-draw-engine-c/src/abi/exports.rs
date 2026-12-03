@@ -1,4 +1,6 @@
-use snow_draw_engine::{InkAssistConfig, Point, Runtime, SnapGuideTargets, ViewportConfig};
+use snow_draw_engine::{
+    InkAssistConfig, InkShapeConfig, Point, Runtime, SnapGuideTargets, ViewportConfig,
+};
 
 use crate::abi::convert::*;
 use crate::abi::handles::*;
@@ -613,17 +615,19 @@ pub unsafe extern "C" fn snow_viewport_clear_style_preview_ex(
 
 /// # Safety
 /// If `runtime` is non-null, it must be a live handle returned by `snow_runtime_create`.
-/// `out_changed_viewports` must be valid for writes.
+/// `ink_assist` must be valid for reads and `out_changed_viewports` for writes.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn snow_runtime_set_ink_assist_ex(
     runtime: SnowRuntime,
-    lazy_radius: f64,
-    hold_ms: u32,
-    catch_up: u8,
+    ink_assist: *const SnowInkAssist,
     out_changed_viewports: *mut SnowChangedViewportList,
 ) -> SnowError {
     ffi_error(|| {
-        if out_changed_viewports.is_null() || catch_up > 1 {
+        if ink_assist.is_null() || out_changed_viewports.is_null() {
+            return SnowError::InvalidArgument;
+        }
+        let ink = unsafe { *ink_assist };
+        if ink.catch_up > 1 {
             return SnowError::InvalidArgument;
         }
 
@@ -631,9 +635,16 @@ pub unsafe extern "C" fn snow_runtime_set_ink_assist_ex(
             let result = state
                 .runtime
                 .set_ink_assist(InkAssistConfig {
-                    lazy_radius,
-                    hold_ms: u64::from(hold_ms),
-                    catch_up: catch_up != 0,
+                    lazy_radius: ink.lazy_radius,
+                    hold_ms: u64::from(ink.hold_ms),
+                    catch_up: ink.catch_up != 0,
+                    hold_tolerance: ink.hold_tolerance,
+                    min_stroke: ink.min_stroke,
+                    shape: InkShapeConfig {
+                        looseness: ink.looseness,
+                        snap_degrees: ink.snap_degrees,
+                        even_ratio: ink.even_ratio,
+                    },
                 })
                 .map_err(SnowError::from)?;
             write_changed_viewports(out_changed_viewports, result.changed_viewports);

@@ -190,6 +190,7 @@ enum class SettingsSwitchBinding {
     LaunchAsAdministrator,
     ScreenshotDrawCaptureContext,
     DrawingAutomaticallySelectNewlyCreatedElements,
+    DrawingInkCatchUp,
     DrawingDeleteTextAfterCursor,
     DrawingRememberLastUsedTool,
     DrawingSyncToolColors,
@@ -262,6 +263,13 @@ enum class SettingsSliderBinding {
     PinMouseWheelOpacityStep,
     PinMouseWheelZoomStep,
     PinBorderWidth,
+    DrawingInkLazyRadius,
+    DrawingInkHoldMs,
+    DrawingInkLooseness,
+    DrawingInkSnapDegrees,
+    DrawingInkEvenRatio,
+    DrawingInkHoldTolerance,
+    DrawingInkMinStroke,
 };
 
 struct SettingsSliderDefinition {

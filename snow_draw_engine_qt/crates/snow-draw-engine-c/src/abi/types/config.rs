@@ -590,6 +590,19 @@ pub struct SnowStyleDefaults {
 }
 
 #[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct SnowInkAssist {
+    pub lazy_radius: f64,
+    pub hold_tolerance: f64,
+    pub min_stroke: f64,
+    pub looseness: f64,
+    pub snap_degrees: f64,
+    pub even_ratio: f64,
+    pub hold_ms: u32,
+    pub catch_up: u8,
+}
+
+#[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct SnowRuntimeConfig {
     pub style_defaults: *const SnowStyleDefaults,

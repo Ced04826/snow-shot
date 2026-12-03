@@ -50,9 +50,16 @@ inline void bindCanvasDrawingPreferences(
     applyColor();
     const auto applyInk = [&runtime]() {
         const storage::DrawingSettings settings;
-        if (!runtime.setInkAssist({static_cast<double>(settings.inkLazyRadius()),
-                                   static_cast<quint32>(settings.inkHoldMs()),
-                                   settings.inkCatchUp()}))
+        SnowCanvasInkAssist ink;
+        ink.lazyRadius = settings.inkLazyRadius();
+        ink.holdMs = static_cast<quint32>(settings.inkHoldMs());
+        ink.catchUp = settings.inkCatchUp();
+        ink.holdTolerance = settings.inkHoldTolerance();
+        ink.minStroke = settings.inkMinStroke();
+        ink.looseness = settings.inkLooseness() / 100.0;
+        ink.snapDegrees = settings.inkSnapDegrees();
+        ink.evenRatio = settings.inkEvenRatio() / 100.0;
+        if (!runtime.setInkAssist(ink))
             qWarning("Failed to apply canvas ink assistance preferences");
     };
     applyInk();

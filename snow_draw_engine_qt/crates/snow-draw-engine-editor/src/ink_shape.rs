@@ -9,17 +9,46 @@ type P = Point<f64>;
 
 /// Samples on a closed outline after arc-length resampling.
 const SAMPLES: usize = 72;
-const LINE_STRAIGHT: f64 = 0.88;
+const LINE_CURL: f64 = 0.12;
 const LINE_DEVIATION: f64 = 0.07;
 const CLOSE_GAP: f64 = 0.22;
 const CORNER_DEGREES: f64 = 55.0;
 const ELLIPSE_ERROR: f64 = 0.08;
 const RECT_ERROR: f64 = 0.07;
 const POLYGON_ERROR: f64 = 0.07;
-const CIRCLE_RATIO: f64 = 0.12;
-const SQUARE_RATIO: f64 = 0.08;
-const SNAP_DEGREES: f64 = 4.0;
-const SNAP_ELLIPSE_DEGREES: f64 = 6.0;
+/// Squares are easier to draw evenly than circles.
+const SQUARE_FACTOR: f64 = 2.0 / 3.0;
+/// An ellipse's axes are harder to judge than an edge.
+const ELLIPSE_SNAP_FACTOR: f64 = 1.5;
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct InkShapeConfig {
+    /// Scales every deviation a stroke may have from its shape.
+    pub looseness: f64,
+    /// Lines and boxes this close to an axis are aligned with it.
+    pub snap_degrees: f64,
+    /// Relative difference of the axes below which an ellipse becomes a circle. Rectangles
+    /// become squares at two thirds of it.
+    pub even_ratio: f64,
+}
+
+impl Default for InkShapeConfig {
+    fn default() -> Self {
+        Self {
+            looseness: 1.0,
+            snap_degrees: 4.0,
+            even_ratio: 0.12,
+        }
+    }
+}
+
+impl InkShapeConfig {
+    pub(crate) fn is_valid(&self) -> bool {
+        (0.1..=4.0).contains(&self.looseness)
+            && (0.0..=45.0).contains(&self.snap_degrees)
+            && (0.0..=1.0).contains(&self.even_ratio)
+    }
+}
 
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) enum InkShape {
@@ -336,10 +365,15 @@ fn trim_overlap(points: &[P]) -> &[P] {
     &points[..=best]
 }
 
-fn recognize_line(points: &[P], length: f64, min_len: f64) -> Option<InkShape> {
+fn recognize_line(
+    points: &[P],
+    length: f64,
+    min_len: f64,
+    config: &InkShapeConfig,
+) -> Option<InkShape> {
     let (a, b) = (points[0], points[points.len() - 1]);
     let chord = dist(a, b);
-    if chord < min_len / 2.0 || chord / length < LINE_STRAIGHT {
+    if chord < min_len / 2.0 || chord / length < 1.0 - LINE_CURL * config.looseness {
         return None;
     }
     let (dx, dy) = ((b.x - a.x) / chord, (b.y - a.y) / chord);
@@ -347,21 +381,26 @@ fn recognize_line(points: &[P], length: f64, min_len: f64) -> Option<InkShape> {
         .iter()
         .map(|p| ((p.x - a.x) * dy - (p.y - a.y) * dx).abs())
         .fold(0.0, f64::max);
-    if deviation > LINE_DEVIATION * chord {
+    if deviation > LINE_DEVIATION * config.looseness * chord {
         return None;
     }
     let angle = fold90((b.y - a.y).atan2(b.x - a.x).to_degrees());
     let middle = lerp(a, b, 0.5);
-    Some(InkShape::Line(if angle.abs() <= SNAP_DEGREES {
+    Some(InkShape::Line(if angle.abs() <= config.snap_degrees {
         [Point::new(a.x, middle.y), Point::new(b.x, middle.y)]
-    } else if (angle.abs() - 90.0).abs() <= SNAP_DEGREES {
+    } else if (angle.abs() - 90.0).abs() <= config.snap_degrees {
         [Point::new(middle.x, a.y), Point::new(middle.x, b.y)]
     } else {
         [a, b]
     }))
 }
 
-pub(crate) fn recognize(points: &[P], min_len: f64, step: f64) -> Option<InkShape> {
+pub(crate) fn recognize(
+    points: &[P],
+    min_len: f64,
+    step: f64,
+    config: &InkShapeConfig,
+) -> Option<InkShape> {
     let raw = dedupe(points, step);
     if raw.len() < 3 {
         return None;
@@ -370,12 +409,13 @@ pub(crate) fn recognize(points: &[P], min_len: f64, step: f64) -> Option<InkShap
     if length < min_len {
         return None;
     }
-    if let Some(line) = recognize_line(&raw, length, min_len) {
+    if let Some(line) = recognize_line(&raw, length, min_len, config) {
         return Some(line);
     }
     let outline = trim_overlap(&raw);
     if outline.len() < 3
-        || dist(outline[0], outline[outline.len() - 1]) > CLOSE_GAP * path_length(outline)
+        || dist(outline[0], outline[outline.len() - 1])
+            > CLOSE_GAP * config.looseness * path_length(outline)
     {
         return None;
     }
@@ -389,19 +429,20 @@ pub(crate) fn recognize(points: &[P], min_len: f64, step: f64) -> Option<InkShap
     let (ellipse, rect) = (frame.ellipse_error(), frame.rect_error());
     let corners = find_corners(&samples);
 
-    if ellipse <= ELLIPSE_ERROR && ellipse < rect && corners.len() <= 2 {
+    let ellipse_snap = config.snap_degrees * ELLIPSE_SNAP_FACTOR;
+    if ellipse <= ELLIPSE_ERROR * config.looseness && ellipse < rect && corners.len() <= 2 {
         let (mut a, mut b, mut degrees) = (frame.half_u, frame.half_v, frame.degrees);
         if a < b {
             (a, b) = (b, a);
             degrees = fold90(degrees + 90.0);
         }
-        if (a - b) / a <= CIRCLE_RATIO {
+        if (a - b) / a <= config.even_ratio {
             a = (a + b) / 2.0;
             b = a;
             degrees = 0.0;
-        } else if degrees.abs() <= SNAP_ELLIPSE_DEGREES {
+        } else if degrees.abs() <= ellipse_snap {
             degrees = 0.0;
-        } else if degrees.abs() >= 90.0 - SNAP_ELLIPSE_DEGREES {
+        } else if degrees.abs() >= 90.0 - ellipse_snap {
             (a, b) = (b, a);
             degrees = 0.0;
         }
@@ -412,13 +453,13 @@ pub(crate) fn recognize(points: &[P], min_len: f64, step: f64) -> Option<InkShap
             rotation: degrees.to_radians(),
         }));
     }
-    if rect <= RECT_ERROR && rect < ellipse && corners.len() >= 3 {
+    if rect <= RECT_ERROR * config.looseness && rect < ellipse && corners.len() >= 3 {
         let (mut width, mut height) = (frame.half_u * 2.0, frame.half_v * 2.0);
-        if (width - height).abs() <= SQUARE_RATIO * width.max(height) {
+        if (width - height).abs() <= config.even_ratio * SQUARE_FACTOR * width.max(height) {
             width = (width + height) / 2.0;
             height = width;
         }
-        let degrees = if frame.degrees.abs() <= SNAP_DEGREES {
+        let degrees = if frame.degrees.abs() <= config.snap_degrees {
             0.0
         } else {
             frame.degrees
@@ -432,7 +473,7 @@ pub(crate) fn recognize(points: &[P], min_len: f64, step: f64) -> Option<InkShap
     }
     if (3..=8).contains(&corners.len()) {
         let polygon = polygon_from(&samples, &corners, diagonal);
-        if polygon_error(&samples, &polygon) <= POLYGON_ERROR {
+        if polygon_error(&samples, &polygon) <= POLYGON_ERROR * config.looseness {
             return Some(InkShape::Polygon(polygon));
         }
     }
@@ -490,7 +531,46 @@ mod tests {
     }
 
     fn recognized(points: &[P]) -> Option<InkShape> {
-        recognize(points, 40.0, 1.0)
+        recognize(points, 40.0, 1.0, &InkShapeConfig::default())
+    }
+
+    #[test]
+    fn configuration_scales_recognition() {
+        let rough_line = rough(
+            &[(100.0, 100.0), (300.0, 130.0), (500.0, 100.0)],
+            false,
+            1.0,
+            4,
+        );
+        let with = |config: InkShapeConfig| recognize(&rough_line, 40.0, 1.0, &config);
+        let strict = InkShapeConfig {
+            looseness: 0.5,
+            ..Default::default()
+        };
+        let loose = InkShapeConfig {
+            looseness: 2.0,
+            ..Default::default()
+        };
+        assert!(!matches!(with(strict), Some(InkShape::Line(_))));
+        assert!(matches!(with(loose), Some(InkShape::Line(_))));
+
+        let flat = rough(&[(100.0, 100.0), (500.0, 112.0)], false, 2.0, 1);
+        let unsnapped = InkShapeConfig {
+            snap_degrees: 0.0,
+            ..Default::default()
+        };
+        assert!(
+            matches!(recognize(&flat, 40.0, 1.0, &unsnapped), Some(InkShape::Line([a, b])) if a.y != b.y)
+        );
+
+        let circle = rough_ellipse(120.0, 116.0, 0.0, 1.06, 2.5, 1);
+        let uneven = InkShapeConfig {
+            even_ratio: 0.0,
+            ..Default::default()
+        };
+        assert!(
+            matches!(recognize(&circle, 40.0, 1.0, &uneven), Some(InkShape::Ellipse(e)) if e.width != e.height)
+        );
     }
 
     #[test]

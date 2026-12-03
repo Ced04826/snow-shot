@@ -96,6 +96,19 @@ bool toEngineRuntimeConfig(const SnowCanvasRuntimeConfig& config, SnowStyleDefau
     return true;
 }
 
+SnowInkAssist toEngineInkAssist(const SnowCanvasInkAssist& ink) {
+    SnowInkAssist engine{};
+    engine.lazy_radius = ink.lazyRadius;
+    engine.hold_tolerance = ink.holdTolerance;
+    engine.min_stroke = ink.minStroke;
+    engine.looseness = ink.looseness;
+    engine.snap_degrees = ink.snapDegrees;
+    engine.even_ratio = ink.evenRatio;
+    engine.hold_ms = ink.holdMs;
+    engine.catch_up = ink.catchUp ? 1 : 0;
+    return engine;
+}
+
 std::uint64_t drawingToolMask(const QSet<SnowCanvasTool>& tools) {
     std::uint64_t mask = 0;
     for (const SnowCanvasTool tool : tools) {
@@ -127,9 +140,8 @@ void applyDrawingPolicy(SnowRuntime runtime, const SnowCanvasRuntimeConfig& conf
     static_cast<void>(snow_runtime_set_automatically_select_newly_created_elements_ex(
         runtime, config.automaticallySelectNewlyCreatedElements, selectionChanges.outParam()));
     ScopedChangedViewportList inkChanges;
-    static_cast<void>(snow_runtime_set_ink_assist_ex(
-        runtime, config.inkAssist.lazyRadius, config.inkAssist.holdMs, config.inkAssist.catchUp,
-        inkChanges.outParam()));
+    const SnowInkAssist ink = toEngineInkAssist(config.inkAssist);
+    static_cast<void>(snow_runtime_set_ink_assist_ex(runtime, &ink, inkChanges.outParam()));
     const bool sharedColor = config.sharedCreationColor && config.sharedCreationColor->isValid();
     ScopedChangedViewportList colorChanges;
     static_cast<void>(snow_runtime_set_creation_color_ex(
@@ -509,8 +521,9 @@ bool RuntimeSession::setInkAssist(const SnowCanvasInkAssist& inkAssist) {
         return false;
     }
     ScopedChangedViewportList changedViewports;
-    if (snow_runtime_set_ink_assist_ex(m_runtime.get(), inkAssist.lazyRadius, inkAssist.holdMs,
-                                       inkAssist.catchUp, changedViewports.outParam()) != SNOW_OK) {
+    const SnowInkAssist ink = toEngineInkAssist(inkAssist);
+    if (snow_runtime_set_ink_assist_ex(m_runtime.get(), &ink, changedViewports.outParam()) !=
+        SNOW_OK) {
         return false;
     }
     m_config.inkAssist = inkAssist;

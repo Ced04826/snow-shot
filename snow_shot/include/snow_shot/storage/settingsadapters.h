@@ -342,8 +342,21 @@ class DrawingSettings final {
     // The remembered shared color, or the Shape creation stroke before first use.
     [[nodiscard]] QColor sharedToolColor() const;
     [[nodiscard]] int inkLazyRadius() const;
+    bool setInkLazyRadius(int value) const;
     [[nodiscard]] int inkHoldMs() const;
+    bool setInkHoldMs(int value) const;
+    [[nodiscard]] int inkLooseness() const;
+    bool setInkLooseness(int value) const;
+    [[nodiscard]] int inkSnapDegrees() const;
+    bool setInkSnapDegrees(int value) const;
+    [[nodiscard]] int inkEvenRatio() const;
+    bool setInkEvenRatio(int value) const;
+    [[nodiscard]] int inkHoldTolerance() const;
+    bool setInkHoldTolerance(int value) const;
+    [[nodiscard]] int inkMinStroke() const;
+    bool setInkMinStroke(int value) const;
     [[nodiscard]] bool inkCatchUp() const;
+    bool setInkCatchUp(bool enabled) const;
     [[nodiscard]] bool automaticallySelectNewlyCreatedElements() const;
     bool setAutomaticallySelectNewlyCreatedElements(bool enabled) const;
     [[nodiscard]] QStringList automaticSelectionExcludedTools() const;

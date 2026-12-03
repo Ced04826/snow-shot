@@ -379,6 +379,18 @@
             <translation>Copy to clipboard</translation>
         </message>
         <message>
+            <source>Stabilizer strength</source>
+            <translation>Stabilizer strength</translation>
+        </message>
+        <message>
+            <source>Auto shape delay</source>
+            <translation>Auto shape delay</translation>
+        </message>
+        <message>
+            <source>Auto shape tolerance</source>
+            <translation>Auto shape tolerance</translation>
+        </message>
+        <message>
             <source>Corner radius</source>
             <translation>Corner radius</translation>
         </message>

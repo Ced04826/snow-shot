@@ -379,6 +379,18 @@
             <translation>複製到剪貼簿</translation>
         </message>
         <message>
+            <source>Stabilizer strength</source>
+            <translation>防抖強度</translation>
+        </message>
+        <message>
+            <source>Auto shape delay</source>
+            <translation>自動成形等待時間</translation>
+        </message>
+        <message>
+            <source>Auto shape tolerance</source>
+            <translation>自動成形寬鬆度</translation>
+        </message>
+        <message>
             <source>Corner radius</source>
             <translation>圓角半徑</translation>
         </message>

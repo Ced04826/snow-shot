@@ -1154,6 +1154,8 @@ bool BuiltInSettingsBackend::switchValue(SettingsSwitchBinding binding) const {
         return storage::ScreenshotSettings().drawCaptureContext();
     case SettingsSwitchBinding::DrawingAutomaticallySelectNewlyCreatedElements:
         return storage::DrawingSettings().automaticallySelectNewlyCreatedElements();
+    case SettingsSwitchBinding::DrawingInkCatchUp:
+        return storage::DrawingSettings().inkCatchUp();
     case SettingsSwitchBinding::DrawingDeleteTextAfterCursor:
         return storage::DrawingSettings().deleteTextAfterCursor();
     case SettingsSwitchBinding::DrawingRememberLastUsedTool:
@@ -1413,6 +1415,9 @@ bool BuiltInSettingsBackend::applySwitchValue(SettingsSwitchBinding binding, boo
     if (binding == SettingsSwitchBinding::DrawingAutomaticallySelectNewlyCreatedElements) {
         return storage::DrawingSettings().setAutomaticallySelectNewlyCreatedElements(value);
     }
+    if (binding == SettingsSwitchBinding::DrawingInkCatchUp) {
+        return storage::DrawingSettings().setInkCatchUp(value);
+    }
     if (binding == SettingsSwitchBinding::DrawingDeleteTextAfterCursor) {
         return storage::DrawingSettings().setDeleteTextAfterCursor(value);
     }
@@ -1622,6 +1627,7 @@ bool BuiltInSettingsBackend::applySwitchValue(SettingsSwitchBinding binding, boo
     case SettingsSwitchBinding::LaunchAsAdministrator:
     case SettingsSwitchBinding::ScreenshotDrawCaptureContext:
     case SettingsSwitchBinding::DrawingAutomaticallySelectNewlyCreatedElements:
+    case SettingsSwitchBinding::DrawingInkCatchUp:
     case SettingsSwitchBinding::DrawingDeleteTextAfterCursor:
     case SettingsSwitchBinding::DrawingRememberLastUsedTool:
     case SettingsSwitchBinding::DrawingSyncToolColors:
@@ -1823,6 +1829,20 @@ int BuiltInSettingsBackend::sliderValue(SettingsSliderBinding binding) const {
         return storage::PinToScreenSettings().mouseWheelOpacityStep();
     case SettingsSliderBinding::PinMouseWheelZoomStep:
         return storage::PinToScreenSettings().mouseWheelZoomStep();
+    case SettingsSliderBinding::DrawingInkLazyRadius:
+        return storage::DrawingSettings().inkLazyRadius();
+    case SettingsSliderBinding::DrawingInkHoldMs:
+        return storage::DrawingSettings().inkHoldMs();
+    case SettingsSliderBinding::DrawingInkLooseness:
+        return storage::DrawingSettings().inkLooseness();
+    case SettingsSliderBinding::DrawingInkSnapDegrees:
+        return storage::DrawingSettings().inkSnapDegrees();
+    case SettingsSliderBinding::DrawingInkEvenRatio:
+        return storage::DrawingSettings().inkEvenRatio();
+    case SettingsSliderBinding::DrawingInkHoldTolerance:
+        return storage::DrawingSettings().inkHoldTolerance();
+    case SettingsSliderBinding::DrawingInkMinStroke:
+        return storage::DrawingSettings().inkMinStroke();
     }
     return 0;
 }
@@ -1851,6 +1871,20 @@ bool BuiltInSettingsBackend::applySliderValue(SettingsSliderBinding binding, int
         return storage::PinToScreenSettings().setMouseWheelOpacityStep(value);
     case SettingsSliderBinding::PinMouseWheelZoomStep:
         return storage::PinToScreenSettings().setMouseWheelZoomStep(value);
+    case SettingsSliderBinding::DrawingInkLazyRadius:
+        return storage::DrawingSettings().setInkLazyRadius(value);
+    case SettingsSliderBinding::DrawingInkHoldMs:
+        return storage::DrawingSettings().setInkHoldMs(value);
+    case SettingsSliderBinding::DrawingInkLooseness:
+        return storage::DrawingSettings().setInkLooseness(value);
+    case SettingsSliderBinding::DrawingInkSnapDegrees:
+        return storage::DrawingSettings().setInkSnapDegrees(value);
+    case SettingsSliderBinding::DrawingInkEvenRatio:
+        return storage::DrawingSettings().setInkEvenRatio(value);
+    case SettingsSliderBinding::DrawingInkHoldTolerance:
+        return storage::DrawingSettings().setInkHoldTolerance(value);
+    case SettingsSliderBinding::DrawingInkMinStroke:
+        return storage::DrawingSettings().setInkMinStroke(value);
     }
     return false;
 }
@@ -3042,6 +3076,30 @@ SettingsResetResult BuiltInSettingsBackend::resetSectionWithResults(SettingsSect
                 {QStringLiteral("drawing/quick_selection_disabled_tools"),
                  storage::ConfigurationSchema::defaultValue(
                      QStringLiteral("drawing/quick_selection_disabled_tools"))},
+                {QStringLiteral("drawing/ink_lazy_radius"),
+                 storage::ConfigurationSchema::defaultValue(
+                     QStringLiteral("drawing/ink_lazy_radius"))},
+                {QStringLiteral("drawing/ink_hold_ms"),
+                 storage::ConfigurationSchema::defaultValue(
+                     QStringLiteral("drawing/ink_hold_ms"))},
+                {QStringLiteral("drawing/ink_looseness"),
+                 storage::ConfigurationSchema::defaultValue(
+                     QStringLiteral("drawing/ink_looseness"))},
+                {QStringLiteral("drawing/ink_snap_degrees"),
+                 storage::ConfigurationSchema::defaultValue(
+                     QStringLiteral("drawing/ink_snap_degrees"))},
+                {QStringLiteral("drawing/ink_even_ratio"),
+                 storage::ConfigurationSchema::defaultValue(
+                     QStringLiteral("drawing/ink_even_ratio"))},
+                {QStringLiteral("drawing/ink_hold_tolerance"),
+                 storage::ConfigurationSchema::defaultValue(
+                     QStringLiteral("drawing/ink_hold_tolerance"))},
+                {QStringLiteral("drawing/ink_min_stroke"),
+                 storage::ConfigurationSchema::defaultValue(
+                     QStringLiteral("drawing/ink_min_stroke"))},
+                {QStringLiteral("drawing/ink_catch_up"),
+                 storage::ConfigurationSchema::defaultValue(
+                     QStringLiteral("drawing/ink_catch_up"))},
                 {QStringLiteral("drawing/delete_text_after_cursor"),
                  storage::ConfigurationSchema::defaultValue(
                      QStringLiteral("drawing/delete_text_after_cursor"))},

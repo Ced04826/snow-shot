@@ -4810,6 +4810,82 @@
             <translation>Добавлять контекст под скопированным изображением. Он всегда сохраняется в метаданных PNG.</translation>
         </message>
         <message>
+            <source>Stabilizer strength</source>
+            <translation>Сила стабилизации</translation>
+        </message>
+        <message>
+            <source>How far the brush tip trails behind the pointer. 0 turns the stabilizer off.</source>
+            <translation>Насколько кончик кисти отстаёт от указателя. 0 отключает стабилизацию.</translation>
+        </message>
+        <message>
+            <source>Auto shape delay</source>
+            <translation>Задержка автофигуры</translation>
+        </message>
+        <message>
+            <source>Hold still this long at the end of a stroke to turn it into a shape. 0 turns auto shape off.</source>
+            <translation>Сколько удерживать указатель в конце штриха, чтобы он стал фигурой. 0 отключает автофигуры.</translation>
+        </message>
+        <message>
+            <source>Auto shape tolerance</source>
+            <translation>Допуск автофигуры</translation>
+        </message>
+        <message>
+            <source>Higher values recognize rougher strokes. Lower values leave more strokes freehand.</source>
+            <translation>Чем больше, тем более небрежные штрихи распознаются. Чем меньше, тем больше штрихов остаются рисунком.</translation>
+        </message>
+        <message>
+            <source>Auto shape straightening</source>
+            <translation>Выравнивание автофигуры</translation>
+        </message>
+        <message>
+            <source>Lines and boxes tilted less than this become horizontal or vertical</source>
+            <translation>Линии и рамки с меньшим наклоном становятся горизонтальными или вертикальными</translation>
+        </message>
+        <message>
+            <source>Auto shape evening</source>
+            <translation>Уравнивание автофигуры</translation>
+        </message>
+        <message>
+            <source>Ellipses whose axes differ by less than this become circles, and similar boxes become squares</source>
+            <translation>Эллипсы с меньшей разницей осей становятся кругами, а похожие рамки — квадратами</translation>
+        </message>
+        <message>
+            <source>Auto shape hold jitter</source>
+            <translation>Дрожание при удержании</translation>
+        </message>
+        <message>
+            <source>Pointer movement that still counts as holding still</source>
+            <translation>Смещение указателя, которое всё ещё считается удержанием</translation>
+        </message>
+        <message>
+            <source>Auto shape minimum length</source>
+            <translation>Минимальная длина автофигуры</translation>
+        </message>
+        <message>
+            <source>Strokes shorter than this always stay freehand</source>
+            <translation>Более короткие штрихи всегда остаются рисунком</translation>
+        </message>
+        <message>
+            <source>Draw to the pointer on release</source>
+            <translation>Дорисовывать до указателя</translation>
+        </message>
+        <message>
+            <source>When the stabilizer is on, releasing draws the rest of the way to the pointer</source>
+            <translation>При включённой стабилизации штрих при отпускании дорисовывается до указателя</translation>
+        </message>
+        <message>
+            <source>Auto shape</source>
+            <translation>Автофигура</translation>
+        </message>
+        <message>
+            <source>ms</source>
+            <translation>мс</translation>
+        </message>
+        <message>
+            <source>deg</source>
+            <translation>°</translation>
+        </message>
+        <message>
             <source>Select each newly created element while keeping the current drawing tool active</source>
             <translation>Выделять каждый новый элемент, сохраняя активным текущий инструмент рисования</translation>
         </message>

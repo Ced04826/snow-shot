@@ -4810,6 +4810,82 @@
             <translation>Add the capture context under copied images. It is always embedded as PNG metadata.</translation>
         </message>
         <message>
+            <source>Stabilizer strength</source>
+            <translation>Stabilizer strength</translation>
+        </message>
+        <message>
+            <source>How far the brush tip trails behind the pointer. 0 turns the stabilizer off.</source>
+            <translation>How far the brush tip trails behind the pointer. 0 turns the stabilizer off.</translation>
+        </message>
+        <message>
+            <source>Auto shape delay</source>
+            <translation>Auto shape delay</translation>
+        </message>
+        <message>
+            <source>Hold still this long at the end of a stroke to turn it into a shape. 0 turns auto shape off.</source>
+            <translation>Hold still this long at the end of a stroke to turn it into a shape. 0 turns auto shape off.</translation>
+        </message>
+        <message>
+            <source>Auto shape tolerance</source>
+            <translation>Auto shape tolerance</translation>
+        </message>
+        <message>
+            <source>Higher values recognize rougher strokes. Lower values leave more strokes freehand.</source>
+            <translation>Higher values recognize rougher strokes. Lower values leave more strokes freehand.</translation>
+        </message>
+        <message>
+            <source>Auto shape straightening</source>
+            <translation>Auto shape straightening</translation>
+        </message>
+        <message>
+            <source>Lines and boxes tilted less than this become horizontal or vertical</source>
+            <translation>Lines and boxes tilted less than this become horizontal or vertical</translation>
+        </message>
+        <message>
+            <source>Auto shape evening</source>
+            <translation>Auto shape evening</translation>
+        </message>
+        <message>
+            <source>Ellipses whose axes differ by less than this become circles, and similar boxes become squares</source>
+            <translation>Ellipses whose axes differ by less than this become circles, and similar boxes become squares</translation>
+        </message>
+        <message>
+            <source>Auto shape hold jitter</source>
+            <translation>Auto shape hold jitter</translation>
+        </message>
+        <message>
+            <source>Pointer movement that still counts as holding still</source>
+            <translation>Pointer movement that still counts as holding still</translation>
+        </message>
+        <message>
+            <source>Auto shape minimum length</source>
+            <translation>Auto shape minimum length</translation>
+        </message>
+        <message>
+            <source>Strokes shorter than this always stay freehand</source>
+            <translation>Strokes shorter than this always stay freehand</translation>
+        </message>
+        <message>
+            <source>Draw to the pointer on release</source>
+            <translation>Draw to the pointer on release</translation>
+        </message>
+        <message>
+            <source>When the stabilizer is on, releasing draws the rest of the way to the pointer</source>
+            <translation>When the stabilizer is on, releasing draws the rest of the way to the pointer</translation>
+        </message>
+        <message>
+            <source>Auto shape</source>
+            <translation>Auto shape</translation>
+        </message>
+        <message>
+            <source>ms</source>
+            <translation>ms</translation>
+        </message>
+        <message>
+            <source>deg</source>
+            <translation>°</translation>
+        </message>
+        <message>
             <source>Select each newly created element while keeping the current drawing tool active</source>
             <translation>Select each newly created element while keeping the current drawing tool active</translation>
         </message>

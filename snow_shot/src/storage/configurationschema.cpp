@@ -688,8 +688,13 @@ constexpr SchemaAllowedValues kSchemaAllowed41 = {kSchemaStrings109, std::size(k
 constexpr SchemaString kSchemaStrings110[] = {u"hex", u"hex_without_hash", u"rgb", u"hsl"};
 constexpr SchemaAllowedValues kSchemaAllowed42 = {kSchemaStrings110, std::size(kSchemaStrings110)};
 constexpr ConfigurationIntegerRange kSchemaRange14{100, 2000, 1};
-constexpr ConfigurationIntegerRange kInkLazyRadiusRange{0, 200, 1};
-constexpr ConfigurationIntegerRange kInkHoldRange{0, 5000, 1};
+constexpr ConfigurationIntegerRange kInkLazyRadiusRange{0, 100, 1};
+constexpr ConfigurationIntegerRange kInkHoldMsRange{0, 2000, 50};
+constexpr ConfigurationIntegerRange kInkLoosenessRange{50, 200, 5};
+constexpr ConfigurationIntegerRange kInkSnapDegreesRange{0, 20, 1};
+constexpr ConfigurationIntegerRange kInkEvenRatioRange{0, 40, 1};
+constexpr ConfigurationIntegerRange kInkHoldToleranceRange{1, 30, 1};
+constexpr ConfigurationIntegerRange kInkMinStrokeRange{10, 300, 5};
 constexpr ConfigurationIntegerRange kPinBorderWidthRange{1, 6, 1};
 constexpr ConfigurationIntegerRange kSchemaRange15{8, 96, 1};
 constexpr SchemaString kSchemaStrings111[] = {u"mouse_position", u"top_left",     u"top_right",
@@ -1284,7 +1289,18 @@ constexpr SchemaEntryDescriptor kEntryDescriptors[] = {
      stringDefault(u"SnowShot_Video_{YYYY-MM-DD_HH-mm-ss}"), ConfigurationValueKind::String},
     {u"drawing/ink_lazy_radius", integerDefault(12), ConfigurationValueKind::Integer,
      &kInkLazyRadiusRange},
-    {u"drawing/ink_hold_ms", integerDefault(700), ConfigurationValueKind::Integer, &kInkHoldRange},
+    {u"drawing/ink_hold_ms", integerDefault(700), ConfigurationValueKind::Integer,
+     &kInkHoldMsRange},
+    {u"drawing/ink_looseness", integerDefault(100), ConfigurationValueKind::Integer,
+     &kInkLoosenessRange},
+    {u"drawing/ink_snap_degrees", integerDefault(4), ConfigurationValueKind::Integer,
+     &kInkSnapDegreesRange},
+    {u"drawing/ink_even_ratio", integerDefault(12), ConfigurationValueKind::Integer,
+     &kInkEvenRatioRange},
+    {u"drawing/ink_hold_tolerance", integerDefault(4), ConfigurationValueKind::Integer,
+     &kInkHoldToleranceRange},
+    {u"drawing/ink_min_stroke", integerDefault(40), ConfigurationValueKind::Integer,
+     &kInkMinStrokeRange},
     {u"drawing/ink_catch_up", booleanDefault(true), ConfigurationValueKind::Boolean},
     {u"drawing/automatically_select_newly_created_elements", booleanDefault(false),
      ConfigurationValueKind::Boolean},

@@ -1431,12 +1431,64 @@ int DrawingSettings::inkLazyRadius() const {
     return cache().value(QStringLiteral("drawing/ink_lazy_radius")).toInt();
 }
 
+bool DrawingSettings::setInkLazyRadius(int value) const {
+    return cache().setValue(QStringLiteral("drawing/ink_lazy_radius"), value);
+}
+
 int DrawingSettings::inkHoldMs() const {
     return cache().value(QStringLiteral("drawing/ink_hold_ms")).toInt();
 }
 
+bool DrawingSettings::setInkHoldMs(int value) const {
+    return cache().setValue(QStringLiteral("drawing/ink_hold_ms"), value);
+}
+
+int DrawingSettings::inkLooseness() const {
+    return cache().value(QStringLiteral("drawing/ink_looseness")).toInt();
+}
+
+bool DrawingSettings::setInkLooseness(int value) const {
+    return cache().setValue(QStringLiteral("drawing/ink_looseness"), value);
+}
+
+int DrawingSettings::inkSnapDegrees() const {
+    return cache().value(QStringLiteral("drawing/ink_snap_degrees")).toInt();
+}
+
+bool DrawingSettings::setInkSnapDegrees(int value) const {
+    return cache().setValue(QStringLiteral("drawing/ink_snap_degrees"), value);
+}
+
+int DrawingSettings::inkEvenRatio() const {
+    return cache().value(QStringLiteral("drawing/ink_even_ratio")).toInt();
+}
+
+bool DrawingSettings::setInkEvenRatio(int value) const {
+    return cache().setValue(QStringLiteral("drawing/ink_even_ratio"), value);
+}
+
+int DrawingSettings::inkHoldTolerance() const {
+    return cache().value(QStringLiteral("drawing/ink_hold_tolerance")).toInt();
+}
+
+bool DrawingSettings::setInkHoldTolerance(int value) const {
+    return cache().setValue(QStringLiteral("drawing/ink_hold_tolerance"), value);
+}
+
+int DrawingSettings::inkMinStroke() const {
+    return cache().value(QStringLiteral("drawing/ink_min_stroke")).toInt();
+}
+
+bool DrawingSettings::setInkMinStroke(int value) const {
+    return cache().setValue(QStringLiteral("drawing/ink_min_stroke"), value);
+}
+
 bool DrawingSettings::inkCatchUp() const {
     return cache().value(QStringLiteral("drawing/ink_catch_up")).toBool();
+}
+
+bool DrawingSettings::setInkCatchUp(bool enabled) const {
+    return cache().setValue(QStringLiteral("drawing/ink_catch_up"), enabled);
 }
 
 bool DrawingSettings::automaticallySelectNewlyCreatedElements() const {

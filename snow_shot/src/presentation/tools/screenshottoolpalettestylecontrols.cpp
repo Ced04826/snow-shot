@@ -7,6 +7,8 @@
 #include "snow_shot/presentation/components/icons/snowshoticons.h"
 #include "snow_shot/presentation/screenshotdefaultstyles.h"
 #include "snow_shot/presentation/screenshottoolpalette.h"
+#include "snow_shot/storage/applicationstorage.h"
+#include "snow_shot/storage/settingsadapters.h"
 
 #include "antd_icons.h"
 #include "widgets/color_picker.h"
@@ -237,6 +239,10 @@ constexpr char kRoleArrowType[] = "arrow-type";
 constexpr char kRoleLineType[] = "line-type";
 constexpr char kRoleBrushMode[] = "brush-mode";
 constexpr char kSignatureBrushMode[] = "icon-options:brush-mode";
+constexpr char kRoleInkStabilizer[] = "ink-stabilizer";
+constexpr char kSignatureInkStabilizer[] = "numeric:ink-stabilizer";
+constexpr char kRoleInkShape[] = "ink-shape";
+constexpr char kSignatureInkShape[] = "numeric:ink-shape";
 constexpr char kRoleArrowOutline[] = "arrow-outline";
 constexpr char kSignatureArrowOutline[] = "width-color:arrow-outline";
 constexpr char kRoleArrowRatio[] = "arrow-ratio";
@@ -416,7 +422,8 @@ QVector<QByteArray> styleEditorRoles(ScreenshotToolPalette::Tool tool) {
     case Tool::Line:
         return {kRoleOutlineStroke, kRoleOutlineWidth, kRoleLineType, kRoleShapeFill};
     case Tool::Brush:
-        return {kRoleOutlineStroke, kRoleOutlineWidth, kRoleBrushMode, kRoleShapeFill};
+        return {kRoleOutlineStroke, kRoleOutlineWidth, kRoleBrushMode,
+                kRoleInkStabilizer, kRoleInkShape,     kRoleShapeFill};
     case Tool::Distance:
         return {kRoleDistanceColor,    kRoleOutlineWidth,  kRoleDistanceValue,   kRoleDistanceUnit,
                 kRoleDistanceDecimals, kRoleDistanceScale, kRoleDistanceEndpoint};
@@ -1618,6 +1625,8 @@ void ScreenshotToolPaletteStyleControls::stageDestinationStyleEditors(
             stageWidget(kRoleLineType);
         } else if (destination == Tool::Brush) {
             stageWidget(kRoleBrushMode);
+            stageWidget(kRoleInkStabilizer);
+            stageWidget(kRoleInkShape);
         }
         break;
     case Tool::Distance:
@@ -1992,6 +2001,7 @@ ScreenshotToolPaletteShapeFamilyResult ScreenshotToolPaletteStyleControls::build
                                                       : SnowCanvasBrushMode::Regular);
                              }
                          });
+        buildInkEditors(controls, host, metrics);
     }
 
     if (includeLineTypeEditor) {
@@ -2078,6 +2088,125 @@ ScreenshotToolPaletteShapeFamilyResult ScreenshotToolPaletteStyleControls::build
     updateRectangleStyleControls();
     result.controls = controls;
     return result;
+}
+
+void ScreenshotToolPaletteStyleControls::buildInkEditors(
+    QWidget* controls, const ScreenshotToolPaletteStyleFamilyHost& host,
+    const ScreenshotToolPaletteButtonMetrics& metrics) {
+    auto& applicationStorage = snow_shot::storage::ApplicationStorage::instance();
+    if (!applicationStorage.isInitialized()) {
+        return;
+    }
+    using snow_shot::storage::DrawingSettings;
+    auto* layout = static_cast<QHBoxLayout*>(controls->layout());
+    if (host.addGroupSeparator) {
+        host.addGroupSeparator(layout);
+    }
+
+    // Clicking turns the feature off, and back on with the value it had.
+    struct Feature {
+        int (DrawingSettings::*read)() const;
+        bool (DrawingSettings::*write)(int) const;
+        int restore;
+    };
+    static Feature stabilizer{&DrawingSettings::inkLazyRadius, &DrawingSettings::setInkLazyRadius,
+                              12};
+    static Feature shape{&DrawingSettings::inkHoldMs, &DrawingSettings::setInkHoldMs, 350};
+
+    const auto build = [this, controls, layout, &metrics](
+                           Feature& feature, const char* role, const char* signature,
+                           const adqt::icons::IconRef& icon, const QString& widthReference,
+                           const QString& objectName,
+                           const ScreenshotToolPaletteNumericSliderConfig& slider) {
+        const int value = (DrawingSettings().*feature.read)();
+        auto* button = dynamic_cast<IconNumericValuePreviewButton*>(
+            takeReusableWidget(role, signature, layout, controls));
+        if (button == nullptr) {
+            button = createScreenshotToolPaletteIconNumericValueButton(
+                controls, nullptr, icon, value, widthReference, metrics);
+            layout->addWidget(button);
+        }
+        button->setObjectName(objectName);
+        button->setProperty("screenshotStyleEditorRoot", true);
+        button->setProperty("screenshotStyleEditorRole", role);
+        button->setProperty("screenshotStyleEditorSignature", signature);
+        QObject::disconnect(button, &adqt::widgets::AdButton::clicked, nullptr, nullptr);
+        bindScreenshotToolPaletteNumericSlider(button, slider);
+        QObject::connect(button, &adqt::widgets::AdButton::clicked,
+                         controlCallbackContext(controls), [&feature]() {
+                             const DrawingSettings settings;
+                             const int current = (settings.*feature.read)();
+                             if (current > 0) {
+                                 feature.restore = current;
+                             }
+                             static_cast<void>(
+                                 (settings.*feature.write)(current > 0 ? 0 : feature.restore));
+                         });
+        return button;
+    };
+    const auto sliderConfig = [this](const char* label, double maximum, double step,
+                                     const QString& suffix, Feature& feature) {
+        ScreenshotToolPaletteNumericSliderConfig config;
+        config.label = label;
+        config.maximum = maximum;
+        config.step = step;
+        config.mainToolbar = m_callbacks.mainToolbar ? m_callbacks.mainToolbar() : nullptr;
+        config.readValue = [&feature] {
+            return static_cast<double>((DrawingSettings().*feature.read)());
+        };
+        config.tooltipFormatter = [suffix](double value) {
+            return QString::number(qRound(value)) + suffix;
+        };
+        config.commit = [&feature](double value) {
+            static_cast<void>((DrawingSettings().*feature.write)(qRound(value)));
+        };
+        return config;
+    };
+
+    const auto stabilizerSlider =
+        sliderConfig(QT_TRANSLATE_NOOP("ScreenshotToolPalette", "Stabilizer strength"), 100, 1,
+                     QStringLiteral(" px"), stabilizer);
+    m_inkStabilizerEditor =
+        build(stabilizer, kRoleInkStabilizer, kSignatureInkStabilizer,
+              custom_outlined_icons::LineTypeCurved(), QStringLiteral("100"),
+              QStringLiteral("screenshotInkStabilizerEditor"), stabilizerSlider);
+
+    auto shapeSlider =
+        sliderConfig(QT_TRANSLATE_NOOP("ScreenshotToolPalette", "Auto shape delay"), 2000, 50,
+                     QStringLiteral(" ms"), shape);
+    auto& looseness = shapeSlider.bottomRow.emplace();
+    looseness.label = QT_TRANSLATE_NOOP("ScreenshotToolPalette", "Auto shape tolerance");
+    looseness.minimum = 50;
+    looseness.maximum = 200;
+    looseness.step = 5;
+    looseness.objectName = QStringLiteral("screenshotInkLoosenessSlider");
+    looseness.readValue = [] { return static_cast<double>(DrawingSettings().inkLooseness()); };
+    looseness.tooltipFormatter = [](double value) {
+        return QStringLiteral("%1%").arg(qRound(value));
+    };
+    looseness.commit = [](double value) {
+        static_cast<void>(DrawingSettings().setInkLooseness(qRound(value)));
+    };
+    m_inkShapeEditor = build(shape, kRoleInkShape, kSignatureInkShape,
+                             custom_outlined_icons::MagicWand(), QStringLiteral("2000"),
+                             QStringLiteral("screenshotInkShapeEditor"), shapeSlider);
+
+    QObject::connect(&applicationStorage.configuration(),
+                     &snow_shot::storage::ConfigurationStore::valueChanged,
+                     controlCallbackContext(controls), [this](const QString& key) {
+                         if (!key.startsWith(QStringLiteral("drawing/ink_"))) {
+                             return;
+                         }
+                         const auto refresh = [](IconNumericValuePreviewButton* button, int value) {
+                             if (button != nullptr) {
+                                 button->setValue(value);
+                                 syncScreenshotToolPaletteNumericSliders(button);
+                             }
+                         };
+                         const DrawingSettings settings;
+                         refresh(m_inkStabilizerEditor, settings.inkLazyRadius());
+                         refresh(m_inkShapeEditor, settings.inkHoldMs());
+                     });
 }
 
 void ScreenshotToolPaletteStyleControls::buildCornerRadiusEditor(
@@ -6761,6 +6890,8 @@ void ScreenshotToolPaletteStyleControls::refreshToolbarMetrics(
     configureScreenshotToolPaletteStyleRadioButtonGroup(m_lineTypeButtonGroup, metrics);
     configureScreenshotToolPaletteStyleRadioButtonGroup(m_brushModeButtonGroup, metrics);
     configureScreenshotToolPaletteStyleRadioButtonGroup(m_arrowTypeButtonGroup, metrics);
+    configureScreenshotToolPaletteIconNumericValueButton(m_inkStabilizerEditor, metrics);
+    configureScreenshotToolPaletteIconNumericValueButton(m_inkShapeEditor, metrics);
     configureScreenshotToolPaletteIconNumericValueButton(m_distanceScaleEditor, metrics);
     configureScreenshotToolPaletteSelectEditor(m_distanceDecimalsEditor, metrics);
     configureScreenshotToolPaletteStyleRadioButtonGroup(m_angleTypeGroup, metrics, true);

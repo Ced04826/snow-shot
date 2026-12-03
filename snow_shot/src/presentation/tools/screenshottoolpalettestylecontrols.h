@@ -560,6 +560,8 @@ class ScreenshotToolPaletteStyleControls final {
                        bool speechBubble = false);
     void updateSpotlightShapeControls();
     void setSpotlightShape(SnowCanvasRectangleShape shape);
+    void buildInkEditors(QWidget* controls, const ScreenshotToolPaletteStyleFamilyHost& host,
+                         const ScreenshotToolPaletteButtonMetrics& metrics);
     void buildCornerRadiusEditor(QWidget* controls, int radius,
                                  const ScreenshotToolPaletteStyleFamilyHost& host,
                                  const ScreenshotToolPaletteButtonMetrics& metrics);
@@ -666,6 +668,8 @@ class ScreenshotToolPaletteStyleControls final {
     std::unique_ptr<ScreenshotToolPaletteStrokeEditor> m_arrowStrokeEditor;
     adqt::widgets::AdRadioButtonGroup* m_arrowTypeButtonGroup = nullptr;
     QPointer<adqt::widgets::AdRadioButtonGroup> m_brushModeButtonGroup;
+    QPointer<IconNumericValuePreviewButton> m_inkStabilizerEditor;
+    QPointer<IconNumericValuePreviewButton> m_inkShapeEditor;
     std::unique_ptr<ScreenshotToolPaletteIconOptionEditor> m_arrowShaftEditor;
     std::unique_ptr<ScreenshotToolPaletteWidthColorEditor> m_arrowOutlineEditor;
     IconNumericValuePreviewButton* m_arrowRatioEditor = nullptr;

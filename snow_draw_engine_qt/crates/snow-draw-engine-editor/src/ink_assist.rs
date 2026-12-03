@@ -7,17 +7,18 @@
 use snow_draw_engine_core::{ErrorCode, Point, arrow::ArrowType};
 use snow_draw_engine_document::{ArrowData, HighlightShape, RectangleData, RectangleElementKind};
 
-use crate::ink_shape::{InkBox, InkShape, path_length, recognize};
+use crate::ink_shape::{InkBox, InkShape, InkShapeConfig, path_length, recognize};
 use crate::{ElementCreationPreview, ShapeStyle};
 
-/// Movement below this does not restart the hold.
-const HOLD_TOLERANCE: f64 = 4.0;
 /// Dragging this far after recognition returns to freehand.
 const REVERT_DISTANCE: f64 = 10.0;
+/// Keeps resting jitter from undoing the shape when more of it is tolerated.
+const REVERT_FACTOR: f64 = 2.5;
 const MIN_STEP: f64 = 1.5;
-const MIN_STROKE: f64 = 40.0;
 const MAX_LAZY_RADIUS: f64 = 400.0;
 const MAX_HOLD_MS: u64 = 10_000;
+const MAX_HOLD_TOLERANCE: f64 = 100.0;
+const MAX_MIN_STROKE: f64 = 1_000.0;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct InkAssistConfig {
@@ -27,6 +28,11 @@ pub struct InkAssistConfig {
     pub hold_ms: u64,
     /// Whether releasing draws the rest of the way to the pointer.
     pub catch_up: bool,
+    /// Pointer movement in screen pixels that still counts as resting.
+    pub hold_tolerance: f64,
+    /// Strokes shorter than this, in screen pixels, stay freehand.
+    pub min_stroke: f64,
+    pub shape: InkShapeConfig,
 }
 
 impl Default for InkAssistConfig {
@@ -35,6 +41,9 @@ impl Default for InkAssistConfig {
             lazy_radius: 0.0,
             hold_ms: 0,
             catch_up: true,
+            hold_tolerance: 4.0,
+            min_stroke: 40.0,
+            shape: InkShapeConfig::default(),
         }
     }
 }
@@ -44,6 +53,9 @@ impl InkAssistConfig {
         if self.lazy_radius.is_finite()
             && (0.0..=MAX_LAZY_RADIUS).contains(&self.lazy_radius)
             && self.hold_ms <= MAX_HOLD_MS
+            && (0.0..=MAX_HOLD_TOLERANCE).contains(&self.hold_tolerance)
+            && (0.0..=MAX_MIN_STROKE).contains(&self.min_stroke)
+            && self.shape.is_valid()
         {
             Ok(())
         } else {
@@ -135,7 +147,9 @@ impl InkAssist {
     ) -> InkSample {
         let mut shape_changed = false;
         if let Some(recognized) = &self.recognized {
-            if self.screen_distance(cursor, recognized.at) < REVERT_DISTANCE {
+            if self.screen_distance(cursor, recognized.at)
+                < REVERT_DISTANCE.max(self.config.hold_tolerance * REVERT_FACTOR)
+            {
                 return InkSample {
                     tip: self.tip,
                     draw: false,
@@ -145,7 +159,7 @@ impl InkAssist {
             self.recognized = None;
             shape_changed = true;
             self.rest_at(cursor, timestamp_ms);
-        } else if self.screen_distance(cursor, self.anchor) >= HOLD_TOLERANCE {
+        } else if self.screen_distance(cursor, self.anchor) >= self.config.hold_tolerance {
             self.rest_at(cursor, timestamp_ms);
         }
         // Shift owns the stroke's geometry, so it neither lags nor becomes a shape.
@@ -191,17 +205,22 @@ impl InkAssist {
             return false;
         }
         self.attempted = true;
-        if self.points.len() < 3 || path_length(&self.points) * self.zoom < MIN_STROKE {
+        if self.points.len() < 3 || path_length(&self.points) * self.zoom < self.config.min_stroke {
             return false;
         }
         let mut points = self.points.clone();
         points.push(self.release_point(cursor));
-        self.recognized = recognize(&points, MIN_STROKE / self.zoom, 1.0 / self.zoom)
-            .and_then(|shape| shape_element(shape, style))
-            .map(|element| Recognized {
-                element,
-                at: cursor,
-            });
+        self.recognized = recognize(
+            &points,
+            self.config.min_stroke / self.zoom,
+            1.0 / self.zoom,
+            &self.config.shape,
+        )
+        .and_then(|shape| shape_element(shape, style))
+        .map(|element| Recognized {
+            element,
+            at: cursor,
+        });
         self.recognized.is_some()
     }
 }

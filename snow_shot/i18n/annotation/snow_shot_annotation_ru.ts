@@ -379,6 +379,18 @@
             <translation>Копировать в буфер обмена</translation>
         </message>
         <message>
+            <source>Stabilizer strength</source>
+            <translation>Сила стабилизации</translation>
+        </message>
+        <message>
+            <source>Auto shape delay</source>
+            <translation>Задержка автофигуры</translation>
+        </message>
+        <message>
+            <source>Auto shape tolerance</source>
+            <translation>Допуск автофигуры</translation>
+        </message>
+        <message>
             <source>Corner radius</source>
             <translation>Радиус скругления</translation>
         </message>

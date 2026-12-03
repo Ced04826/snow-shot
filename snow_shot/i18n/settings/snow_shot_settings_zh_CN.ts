@@ -4810,6 +4810,82 @@
             <translation>复制图片时在底部加一条截图信息；信息始终写入 PNG 元数据</translation>
         </message>
         <message>
+            <source>Stabilizer strength</source>
+            <translation>防抖强度</translation>
+        </message>
+        <message>
+            <source>How far the brush tip trails behind the pointer. 0 turns the stabilizer off.</source>
+            <translation>画笔笔尖落后指针的距离，越大线条越稳；0 为关闭</translation>
+        </message>
+        <message>
+            <source>Auto shape delay</source>
+            <translation>自动成形等待时间</translation>
+        </message>
+        <message>
+            <source>Hold still this long at the end of a stroke to turn it into a shape. 0 turns auto shape off.</source>
+            <translation>画完后停住不动多久变成规整图形；0 为关闭</translation>
+        </message>
+        <message>
+            <source>Auto shape tolerance</source>
+            <translation>自动成形宽松度</translation>
+        </message>
+        <message>
+            <source>Higher values recognize rougher strokes. Lower values leave more strokes freehand.</source>
+            <translation>越大，画得越潦草也能识别成图形；越小，越多笔画保持手绘</translation>
+        </message>
+        <message>
+            <source>Auto shape straightening</source>
+            <translation>自动摆正角度</translation>
+        </message>
+        <message>
+            <source>Lines and boxes tilted less than this become horizontal or vertical</source>
+            <translation>倾斜小于这个角度的直线和方框自动摆成水平或垂直</translation>
+        </message>
+        <message>
+            <source>Auto shape evening</source>
+            <translation>自动变正圆、正方形</translation>
+        </message>
+        <message>
+            <source>Ellipses whose axes differ by less than this become circles, and similar boxes become squares</source>
+            <translation>长短轴相差小于这个比例的椭圆变成正圆，接近正方的方框变成正方形</translation>
+        </message>
+        <message>
+            <source>Auto shape hold jitter</source>
+            <translation>停住允许的抖动</translation>
+        </message>
+        <message>
+            <source>Pointer movement that still counts as holding still</source>
+            <translation>停住等待成形时，指针移动不超过这个距离仍算停住</translation>
+        </message>
+        <message>
+            <source>Auto shape minimum length</source>
+            <translation>自动成形最短长度</translation>
+        </message>
+        <message>
+            <source>Strokes shorter than this always stay freehand</source>
+            <translation>短于这个长度的笔画始终保持手绘</translation>
+        </message>
+        <message>
+            <source>Draw to the pointer on release</source>
+            <translation>松开时补到指针位置</translation>
+        </message>
+        <message>
+            <source>When the stabilizer is on, releasing draws the rest of the way to the pointer</source>
+            <translation>开启防抖时，松开鼠标会把线补画到指针所在的位置</translation>
+        </message>
+        <message>
+            <source>Auto shape</source>
+            <translation>自动成形</translation>
+        </message>
+        <message>
+            <source>ms</source>
+            <translation>毫秒</translation>
+        </message>
+        <message>
+            <source>deg</source>
+            <translation>°</translation>
+        </message>
+        <message>
             <source>Select each newly created element while keeping the current drawing tool active</source>
             <translation>选中每个新创建的元素，同时保持当前绘图工具处于启用状态</translation>
         </message>

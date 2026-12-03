@@ -48,10 +48,10 @@ pub use snow_draw_engine_editor::{
 };
 pub use snow_draw_engine_interaction::*;
 
-pub use snow_draw_engine_editor::InkAssistConfig;
 pub use snow_draw_engine_editor::{
     ArrowCreationScenario, BoundCreationStyles, TextCreationScenario,
 };
+pub use snow_draw_engine_editor::{InkAssistConfig, InkShapeConfig};
 
 pub type Runtime = Engine;
 

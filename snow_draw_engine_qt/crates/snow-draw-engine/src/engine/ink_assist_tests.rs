@@ -87,7 +87,7 @@ fn recognizing() -> InkAssistConfig {
     InkAssistConfig {
         lazy_radius: 12.0,
         hold_ms: 700,
-        catch_up: true,
+        ..Default::default()
     }
 }
 
@@ -257,6 +257,7 @@ fn the_rope_smooths_jitter_and_catches_up_on_release() {
         lazy_radius: 28.0,
         hold_ms: 0,
         catch_up,
+        ..Default::default()
     };
     let (plain, _) = spread(InkAssistConfig::default());
     let (smooth, caught_up) = spread(lazy(true));
@@ -283,6 +284,17 @@ fn invalid_settings_are_rejected() {
         },
         InkAssistConfig {
             hold_ms: 60_000,
+            ..Default::default()
+        },
+        InkAssistConfig {
+            min_stroke: f64::NAN,
+            ..Default::default()
+        },
+        InkAssistConfig {
+            shape: snow_draw_engine_editor::InkShapeConfig {
+                looseness: 0.0,
+                ..Default::default()
+            },
             ..Default::default()
         },
     ] {
