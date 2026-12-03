@@ -42,9 +42,25 @@ jobs:
         name: Install Qt
         if: steps.qt.outputs.cache-hit != 'true'
         run: |
-          python -m pip install -q aqtinstall
-          python -m aqt install-qt windows desktop $env:QT_VERSION win64_msvc2022_64 -O C:\Qt
-          if ($LASTEXITCODE) { throw "aqt failed" }
+          $base = "https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt6_6120/qt6_6120_msvc2022_64/qt.qt6.6120.win64_msvc2022_64"
+          $prefix = "6.12.0-0-202609280346"
+          $suffix = "-Windows-Windows_11_24H2-MSVC2022-Windows-Windows_11_24H2-X86_64.7z"
+          $target = "C:\Qt\$env:QT_VERSION\msvc2022_64"
+          New-Item -ItemType Directory -Force $target | Out-Null
+          foreach ($module in "qtbase", "qtsvg", "qtdeclarative", "qttools", "qttranslations") {
+            $name = "$prefix$module$suffix"
+            $file = Join-Path $env:RUNNER_TEMP "$module.7z"
+            curl.exe -sSfL --retry 5 -o $file "$base/$name"
+            if ($LASTEXITCODE) { throw "download failed: $name" }
+            $want = (curl.exe -sSfL --retry 5 "$base/$name.sha1" | Out-String).Trim().Split()[0]
+            $have = (Get-FileHash -Algorithm SHA1 $file).Hash
+            if ($have -ne $want) { throw "checksum mismatch: $name" }
+            7z x $file "-o$target" -y -bso0 -bsp0
+            if ($LASTEXITCODE) { throw "extract failed: $name" }
+          }
+          if (-not (Test-Path "$target\bin\qt.conf")) { Set-Content "$target\bin\qt.conf" "[Paths]`nPrefix=.." }
+          Get-ChildItem $target
+          & "$target\bin\lupdate.exe" -version
       - &rust
         name: Pin Rust
         run: |
