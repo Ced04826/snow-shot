@@ -25,6 +25,7 @@
 #include "snow_shot/presentation/globalshortcuttypes.h"
 #include "snow_shot/presentation/screenshotprintservice.h"
 #include "snow_shot/presentation/screenshotairdropservice.h"
+#include "capturecontextprobe.h"
 #include "screenshotprintinteractionguard.h"
 #include "screenshotprintcompletion.h"
 #include "screenshotairdropcompletion.h"
@@ -756,6 +757,7 @@ struct ScreenshotController::Impl final : public ScreenshotToolbarCommandSink,
     bool m_airDropPending = false;
     QHash<quint64, quint64> m_imageExportCaptureEpochs;
     quint64 m_captureEpoch = 0;
+    snow_shot::presentation::CaptureContextProbe m_captureContext;
     ScreenshotExportJobHandle m_exportJob;
 #if SNOW_SHOT_ENABLE_DOCUMENT_RECOGNITION
     ScreenshotExportJobHandle m_documentSaveJob;
@@ -2040,6 +2042,7 @@ void ScreenshotController::Impl::startHistoryEdit(const QString& recordId) {
     }
 
     resetPendingCaptureRequest();
+    m_captureContext.discard();
     m_pendingHistoryEditRecordId = recordId;
     invalidateRecognitionSession();
     m_historyService->resetCaptureNavigation();
@@ -5717,6 +5720,14 @@ void ScreenshotController::Impl::completeFileSave(
                               .arg(result.error));
         return;
     }
+    // A newer capture owns the probe once the epoch moves on.
+    if (result.succeeded() && notify && !result.savedPath.isEmpty()) {
+        snow_shot::presentation::CaptureContextProbe::request(
+            m_captureContext.current(), &owner,
+            [path = result.savedPath](const snow_shot::presentation::CaptureContext& context) {
+                snow_shot::presentation::CaptureContextProbe::writeSidecar(path, context.sidecar);
+            });
+    }
     if (result.succeeded() && historyCandidate != nullptr && historyCandidate->has_value() &&
         !result.image.isNull()) {
         historyCandidate->value().resultImage = std::move(result.image);
@@ -6027,12 +6038,28 @@ void ScreenshotController::Impl::copySelection(bool userInitiated) {
     const QPointer<ScreenshotController> receiver(&owner);
     const bool scheduled = m_exportService->requestSelectionResult(
         m_selection.pixelSelection(), m_selection.resultStyle(), &owner,
-        [receiver, generation = *exportGeneration, output, historyCandidate, placement,
-         appearance](QImage image) mutable {
-            if (receiver && receiver->m_impl && receiver->m_impl->imageExportCurrent(generation))
-                receiver->m_impl->saveImageForCopy(std::move(image), generation, std::move(output),
-                                                   historySource, historyCandidate, placement,
-                                                   appearance);
+        [receiver, generation = *exportGeneration, output, historyCandidate, placement, appearance,
+         captureContext = m_captureContext.current()](QImage image) mutable {
+            if (!receiver || !receiver->m_impl || !receiver->m_impl->imageExportCurrent(generation))
+                return;
+            snow_shot::presentation::CaptureContextProbe::request(
+                captureContext, receiver,
+                [receiver, generation, output = std::move(output), historyCandidate, placement,
+                 appearance, image = std::move(image)](
+                    snow_shot::presentation::CaptureContext context) mutable {
+                    if (!receiver->m_impl || !receiver->m_impl->imageExportCurrent(generation))
+                        return;
+                    if (!context.text.isEmpty()) {
+                        image = snow_shot::presentation::CaptureContextProbe::annotated(
+                            image, context.text);
+                        // Both describe the image without the added band.
+                        placement.reset();
+                        appearance.reset();
+                    }
+                    receiver->m_impl->saveImageForCopy(std::move(image), generation,
+                                                       std::move(output), historySource,
+                                                       historyCandidate, placement, appearance);
+                });
         },
         m_selection.exportLayoutCompaction());
     if (!scheduled) {
@@ -6632,6 +6659,7 @@ bool ScreenshotController::Impl::beginCapture(PendingSelectionAction action,
     // Reserve preparation so a nested request cannot dismiss the same blocker or start a
     // competing session. The reservation is also visible to transition/trim admission.
     m_capturePreparing = true;
+    m_captureContext.begin();
     const auto preparation = makeScopeExit([this, lifetime] {
         if (!lifetime)
             return;
