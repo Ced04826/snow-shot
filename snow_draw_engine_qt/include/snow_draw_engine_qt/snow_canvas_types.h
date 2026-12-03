@@ -829,7 +829,6 @@ struct SnowCanvasInkAssist {
 };
 
 struct SnowCanvasRuntimeConfig {
-    SnowCanvasInkAssist inkAssist{};
     std::optional<SnowCanvasStyleDefaults> styleDefaults;
     QSet<SnowCanvasTool> quickSelectionDisabledTools{};
     bool automaticallySelectNewlyCreatedElements = false;
@@ -837,6 +836,7 @@ struct SnowCanvasRuntimeConfig {
         SnowCanvasTool::FreeDraw, SnowCanvasTool::PenFilter, SnowCanvasTool::Text,
         SnowCanvasTool::SpeechBubble};
     std::optional<QColor> sharedCreationColor{};
+    SnowCanvasInkAssist inkAssist{};
 };
 
 struct SnowCanvasStyleToolbarState {
