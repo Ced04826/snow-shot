@@ -75,6 +75,7 @@ jobs:
           key: vcpkg-${{ hashFiles('vcpkg.json', 'vcpkg-configuration.json', 'cmake/vcpkg-overlay-ports/**', 'cmake/vcpkg-overlay-triplets/**') }}-${{ github.run_id }}
           restore-keys: |
             vcpkg-${{ hashFiles('vcpkg.json', 'vcpkg-configuration.json', 'cmake/vcpkg-overlay-ports/**', 'cmake/vcpkg-overlay-triplets/**') }}-
+            vcpkg-
       - &bootstrap
         name: Bootstrap dependencies
         run: |
