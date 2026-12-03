@@ -207,6 +207,8 @@ struct ScreenshotImageOutputOptions {
     qreal imageScale = 1.0;
     ScreenshotClipboardService::PublicationId publication = 0;
     bool reportFailure = true;
+    // Embedded in the copied PNG.
+    QByteArray captureContext{};
 };
 
 struct ScreenshotSelectionImageOutput {
@@ -6049,6 +6051,7 @@ void ScreenshotController::Impl::copySelection(bool userInitiated) {
                     snow_shot::presentation::CaptureContext context) mutable {
                     if (!receiver->m_impl || !receiver->m_impl->imageExportCurrent(generation))
                         return;
+                    output.captureContext = context.embedded();
                     if (!context.text.isEmpty()) {
                         image = snow_shot::presentation::CaptureContextProbe::annotated(
                             image, context.text);
@@ -6130,6 +6133,7 @@ void ScreenshotController::Impl::exportArtifact(
     };
     const auto prepared =
         [receiver, complete, generation, publication = output.publication,
+         captureContext = output.captureContext,
          format = output.tasks.options.format,
          reusePng = (output.tasks.selected.testFlag(ExportTask::AutoSave) || output.tasks.cloud) &&
                     artifact->clipboardMatchesFileEncoding(output.tasks.options.format,
@@ -6143,7 +6147,10 @@ void ScreenshotController::Impl::exportArtifact(
             }
             const auto file = ScreenshotEncodedExport::fromClipboard(result, format, reusePng);
             const auto handle = receiver->m_impl->m_clipboardScope.commit(
-                QApplication::clipboard(), receiver, std::move(result.payload),
+                QApplication::clipboard(), receiver,
+                ScreenshotClipboardService::withPngText(std::move(result.payload),
+                                                        QByteArrayLiteral("CaptureContext"),
+                                                        captureContext),
                 [complete, file](ScreenshotClipboardCommitResult commit) {
                     complete(commit.published(),
                              commit.succeeded() ? QString{} : commit.errorString(), file);

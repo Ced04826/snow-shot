@@ -164,6 +164,10 @@ class ScreenshotClipboardService final {
     // Keep staged files alive through the write. The optional callback runs when the clipboard
     // accepts the file or a listener reads its URL during publication, even if it then replaces
     // the clipboard contents or closes the receiver.
+    // Adds a text chunk to the published PNG. Returns the payload unchanged when it has none.
+    [[nodiscard]] static ScreenshotClipboardPayload withPngText(ScreenshotClipboardPayload payload,
+                                                                const QByteArray& keyword,
+                                                                const QByteArray& text);
     [[nodiscard]] static ScreenshotClipboardPayload withFile(ScreenshotClipboardPayload payload,
                                                              const QString& path,
                                                              std::function<void()> published = {});

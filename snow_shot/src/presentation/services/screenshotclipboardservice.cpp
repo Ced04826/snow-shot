@@ -6,6 +6,7 @@
 #include "screenshotclipboardperfinstrumentation.h"
 #include "screenshotclipboarddibwriter.h"
 #include "screenshotclipboardfilepayload.h"
+#include "pngtextchunk.h"
 #include "snowimageqtcodec.h"
 #ifdef Q_OS_MACOS
 #include "../../platform/macos/imageclipboard.h"
@@ -33,6 +34,7 @@
 #include <limits>
 #include <memory>
 #include <span>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -993,6 +995,32 @@ ScreenshotClipboardService::clonePrepared(const ScreenshotClipboardPayload& sour
         result.m_fileHandle = cloneGlobal(static_cast<HGLOBAL>(source.m_fileHandle));
 #endif
     return result;
+}
+
+ScreenshotClipboardPayload
+ScreenshotClipboardService::withPngText(ScreenshotClipboardPayload payload,
+                                        const QByteArray& keyword, const QByteArray& text) {
+    const QByteArray& png = payload.m_pngBytes;
+    if (text.isEmpty() ||
+        !snow_shot::presentation::canHoldPngText(
+            {png.constData(), static_cast<std::size_t>(png.size())}))
+        return payload;
+    const std::string chunk = snow_shot::presentation::pngTextChunk(
+        {keyword.constData(), static_cast<std::size_t>(keyword.size())},
+        {text.constData(), static_cast<std::size_t>(text.size())});
+    QByteArray annotated = png;
+    annotated.insert(static_cast<qsizetype>(snow_shot::presentation::kPngTextOffset),
+                     QByteArray::fromStdString(chunk));
+#if defined(Q_OS_WIN) || defined(_WIN32)
+    HGLOBAL handle = copyToGlobal(annotated);
+    if (handle == nullptr)
+        return payload;
+    if (payload.m_pngHandle)
+        GlobalFree(static_cast<HGLOBAL>(payload.m_pngHandle));
+    payload.m_pngHandle = handle;
+#endif
+    payload.m_pngBytes = std::move(annotated);
+    return payload;
 }
 
 ScreenshotClipboardPayload ScreenshotClipboardService::withFile(ScreenshotClipboardPayload payload,

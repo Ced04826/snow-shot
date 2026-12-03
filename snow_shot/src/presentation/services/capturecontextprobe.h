@@ -37,8 +37,13 @@ namespace snow_shot::presentation {
 struct CaptureContext {
     // Drawn under the image. Empty leaves the image alone.
     QString text;
-    // Written beside saved files. Opaque to the application.
+    // Embedded in copied PNGs and written beside saved files. Opaque to the application.
     QJsonObject sidecar;
+
+    [[nodiscard]] QByteArray embedded() const {
+        return sidecar.isEmpty() ? QByteArray{}
+                                 : QJsonDocument(sidecar).toJson(QJsonDocument::Compact);
+    }
 };
 
 // Runs a user-configured command when a capture starts and annotates the result with its output.
