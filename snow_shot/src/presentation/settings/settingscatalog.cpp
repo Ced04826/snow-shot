@@ -1859,6 +1859,17 @@ SettingsItemDefinition screenshotShowCursorItem() {
         QStringLiteral("screenshot/capture_cursor"), SettingsSwitchBinding::ScreenshotShowCursor);
 }
 
+SettingsItemDefinition screenshotDrawCaptureContextItem() {
+    return switchItem(
+        QStringLiteral("screenshot.draw-capture-context"),
+        QT_TRANSLATE_NOOP("SettingsCatalog", "Show capture context on image"),
+        QT_TRANSLATE_NOOP("SettingsCatalog",
+                          "Add the capture context under copied images. It is always embedded as "
+                          "PNG metadata."),
+        QStringLiteral("screenshot/draw_capture_context"),
+        SettingsSwitchBinding::ScreenshotDrawCaptureContext);
+}
+
 SettingsItemDefinition screenshotCaptureUiInScrollingScreenshotItem() {
     return switchItem(
         QStringLiteral("screenshot.capture-ui-in-scrolling-screenshot"),
@@ -4470,6 +4481,7 @@ constexpr CatalogItemFactory catalogPageScreenshotsSectionDrawingItems[] = {
 constexpr CatalogItemFactory catalogPageScreenshotsSectionScreenshotCaptureItems[] = {
     {screenshotShowCursorItem},
     {screenshotCaptureUiInScrollingScreenshotItem},
+    {screenshotDrawCaptureContextItem},
 };
 
 #if !defined(Q_OS_MACOS)
@@ -6825,6 +6837,9 @@ QStringList SettingsCatalog::validationErrors() const {
                         break;
                     case SettingsSwitchBinding::AutoStartAtBoot:
                         expectedKey = QStringLiteral("system/auto_start_at_boot");
+                        break;
+                    case SettingsSwitchBinding::ScreenshotDrawCaptureContext:
+                        expectedKey = QStringLiteral("screenshot/draw_capture_context");
                         break;
                     case SettingsSwitchBinding::DrawingAutomaticallySelectNewlyCreatedElements:
                         expectedKey =

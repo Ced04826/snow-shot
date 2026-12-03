@@ -302,6 +302,8 @@ class ScreenshotSettings final {
     bool setExportTasks(ExportTrigger trigger, ExportTasks tasks) const;
     [[nodiscard]] bool copyImageFileToClipboard() const;
     bool setCopyImageFileToClipboard(bool enabled) const;
+    [[nodiscard]] bool drawCaptureContext() const;
+    bool setDrawCaptureContext(bool enabled) const;
     [[nodiscard]] bool keepAnnotationsEditableAfterPinningToScreen() const;
     bool setKeepAnnotationsEditableAfterPinningToScreen(bool enabled) const;
     [[nodiscard]] QString imageSaveDirectory() const;

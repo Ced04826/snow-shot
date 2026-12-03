@@ -35,7 +35,7 @@
 namespace snow_shot::presentation {
 
 struct CaptureContext {
-    // Drawn under the image. Empty leaves the image alone.
+    // Drawn under the image when the user asks for it.
     QString text;
     // Embedded in copied PNGs and written beside saved files. Opaque to the application.
     QJsonObject sidecar;
@@ -66,6 +66,13 @@ class CaptureContextProbe final {
         bool done = false;
         CaptureContext result;
         std::vector<Ready> waiting;
+
+        [[nodiscard]] CaptureContext failure() const {
+            return {failureText,
+                    failureText.isEmpty()
+                        ? QJsonObject{}
+                        : QJsonObject{{QStringLiteral("error"), failureText}}};
+        }
 
         void finish(CaptureContext value) {
             if (std::exchange(done, true))
@@ -122,7 +129,7 @@ class CaptureContextProbe final {
                              if (error != QProcess::FailedToStart)
                                  return;
                              if (const auto run = weak.lock())
-                                 run->finish({run->failureText, {}});
+                                 run->finish(run->failure());
                              process->deleteLater();
                          });
         process->start(command.first(), command.mid(1));
@@ -157,7 +164,7 @@ class CaptureContextProbe final {
         };
         run->waiting.push_back(deliver);
         QTimer::singleShot(run->timeoutMs, context, [run, deliver] {
-            deliver(run->done ? run->result : CaptureContext{run->failureText, {}});
+            deliver(run->done ? run->result : run->failure());
         });
     }
 
@@ -215,7 +222,7 @@ class CaptureContextProbe final {
     }
 
     static void writeSidecar(const QString& imagePath, const QJsonObject& sidecar) {
-        if (sidecar.isEmpty())
+        if (sidecar.isEmpty() || sidecar.contains(QStringLiteral("error")))
             return;
         const QFileInfo info(imagePath);
         QSaveFile file(info.path() + QLatin1Char('/') + info.completeBaseName() +

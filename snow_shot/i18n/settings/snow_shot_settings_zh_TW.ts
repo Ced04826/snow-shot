@@ -4802,6 +4802,14 @@
             <translation>選擇深色主題系統匣圖示</translation>
         </message>
         <message>
+            <source>Show capture context on image</source>
+            <translation>在圖片上顯示截圖資訊</translation>
+        </message>
+        <message>
+            <source>Add the capture context under copied images. It is always embedded as PNG metadata.</source>
+            <translation>複製圖片時在底部加上截圖資訊；資訊一律寫入 PNG 中繼資料</translation>
+        </message>
+        <message>
             <source>Select each newly created element while keeping the current drawing tool active</source>
             <translation>選取每個新建立的元素，同時保持目前繪圖工具處於啟用狀態</translation>
         </message>

@@ -1278,6 +1278,14 @@ bool ScreenshotSettings::setCopyImageFileToClipboard(bool enabled) const {
     return cache().setValue(QStringLiteral("screenshot/copy_image_file_to_clipboard"), enabled);
 }
 
+bool ScreenshotSettings::drawCaptureContext() const {
+    return cache().value(QStringLiteral("screenshot/draw_capture_context")).toBool();
+}
+
+bool ScreenshotSettings::setDrawCaptureContext(bool enabled) const {
+    return cache().setValue(QStringLiteral("screenshot/draw_capture_context"), enabled);
+}
+
 bool ScreenshotSettings::keepAnnotationsEditableAfterPinningToScreen() const {
     return cache()
         .value(QStringLiteral("screenshot/keep_annotations_editable_after_pinning_to_screen"))

@@ -4802,6 +4802,14 @@
             <translation>Select dark theme tray icon</translation>
         </message>
         <message>
+            <source>Show capture context on image</source>
+            <translation>Show capture context on image</translation>
+        </message>
+        <message>
+            <source>Add the capture context under copied images. It is always embedded as PNG metadata.</source>
+            <translation>Add the capture context under copied images. It is always embedded as PNG metadata.</translation>
+        </message>
+        <message>
             <source>Select each newly created element while keeping the current drawing tool active</source>
             <translation>Select each newly created element while keeping the current drawing tool active</translation>
         </message>

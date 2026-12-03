@@ -6052,7 +6052,8 @@ void ScreenshotController::Impl::copySelection(bool userInitiated) {
                     if (!receiver->m_impl || !receiver->m_impl->imageExportCurrent(generation))
                         return;
                     output.captureContext = context.embedded();
-                    if (!context.text.isEmpty()) {
+                    if (!context.text.isEmpty() &&
+                        snow_shot::storage::ScreenshotSettings().drawCaptureContext()) {
                         image = snow_shot::presentation::CaptureContextProbe::annotated(
                             image, context.text);
                         // Both describe the image without the added band.

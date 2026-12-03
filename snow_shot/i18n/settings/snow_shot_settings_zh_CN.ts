@@ -4802,6 +4802,14 @@
             <translation>选择深色主题托盘图标</translation>
         </message>
         <message>
+            <source>Show capture context on image</source>
+            <translation>在图片上显示截图信息</translation>
+        </message>
+        <message>
+            <source>Add the capture context under copied images. It is always embedded as PNG metadata.</source>
+            <translation>复制图片时在底部加一条截图信息；信息始终写入 PNG 元数据</translation>
+        </message>
+        <message>
             <source>Select each newly created element while keeping the current drawing tool active</source>
             <translation>选中每个新创建的元素，同时保持当前绘图工具处于启用状态</translation>
         </message>

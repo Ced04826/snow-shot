@@ -1769,6 +1769,7 @@ constexpr SchemaEntryDescriptor kEntryDescriptors[] = {
      ConfigurationValueKind::String, nullptr, &kSchemaAllowed58},
     {u"screenshot/copy_image_file_to_clipboard", booleanDefault(false),
      ConfigurationValueKind::Boolean},
+    {u"screenshot/draw_capture_context", booleanDefault(false), ConfigurationValueKind::Boolean},
     {u"screenshot/keep_annotations_editable_after_pinning_to_screen", booleanDefault(false),
      ConfigurationValueKind::Boolean},
     {u"screenshot/show_save_result", booleanDefault(false), ConfigurationValueKind::Boolean},

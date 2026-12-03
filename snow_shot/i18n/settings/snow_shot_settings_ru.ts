@@ -4802,6 +4802,14 @@
             <translation>Тёмный значок в трее для тёмной темы</translation>
         </message>
         <message>
+            <source>Show capture context on image</source>
+            <translation>Показывать контекст снимка на изображении</translation>
+        </message>
+        <message>
+            <source>Add the capture context under copied images. It is always embedded as PNG metadata.</source>
+            <translation>Добавлять контекст под скопированным изображением. Он всегда сохраняется в метаданных PNG.</translation>
+        </message>
+        <message>
             <source>Select each newly created element while keeping the current drawing tool active</source>
             <translation>Выделять каждый новый элемент, сохраняя активным текущий инструмент рисования</translation>
         </message>
